@@ -1,0 +1,13 @@
+{
+  "skills": [
+    {
+      "name": "security-audit",
+      "repository": "https://github.com/cloudflare/security-audit-skill",
+      "ref": "HEAD",
+      "path": "skills/security-audit",
+      "licensePath": "LICENSE",
+      "license": "MIT",
+      "commit": "158eb448038e65f05bc5f2ba36c7e981e6890cea"
+    }
+  ]
+}

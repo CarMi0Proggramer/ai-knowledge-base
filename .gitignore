@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Obsidian local state (the vault settings are personal, notes are tracked)
+.obsidian/
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and temp files
+*.log
+*.tmp
+
+# Private per-repository rules (only the folder README is public)
+knowledge/projects/*
+!knowledge/projects/README.md

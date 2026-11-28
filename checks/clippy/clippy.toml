@@ -1,0 +1,16 @@
+# Clippy settings for the KB rules. Copy to the Rust project root (next to Cargo.toml).
+# Enable the lints in Cargo.toml:
+#
+#   [lints.clippy]
+#   too_many_arguments = "warn"
+#   min_ident_chars = "warn"
+#
+# Verified with clippy 0.1.100: both settings below change the lints' behavior.
+
+# standards/function-parameters.md [SHOULD]: 3 or more parameters use one params struct.
+# The lint fires when a function has MORE than this number of arguments.
+too-many-arguments-threshold = 2
+
+# standards/naming-conventions.md [MUST]: no single-letter names.
+# By default clippy allows a list of short names (for example `x`). An empty list allows none.
+allowed-idents-below-min-chars = []
