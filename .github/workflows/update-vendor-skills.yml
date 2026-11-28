@@ -19,7 +19,6 @@ jobs:
       pull-requests: write
     env:
       BOT_BRANCH: bot/update-vendor-skills
-      SUMMARY_FILE: ${{ runner.temp }}/update-summary.txt
     steps:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
@@ -35,7 +34,7 @@ jobs:
       - name: Update vendored skills
         # Explicit shell enables pipefail, so a failed update is not hidden by `tee`.
         shell: bash
-        run: node tools/update-vendor-skills.mjs | tee "$SUMMARY_FILE"
+        run: node tools/update-vendor-skills.mjs | tee "$RUNNER_TEMP/update-summary.txt"
 
       - name: Validate skills and run tests
         run: |
@@ -75,7 +74,7 @@ jobs:
             echo "Automated update of third-party skills in \`skills/vendor/\`."
             echo
             echo '```'
-            cat "$SUMMARY_FILE"
+            cat "$RUNNER_TEMP/update-summary.txt"
             echo '```'
             echo
             echo "Review before merging:"

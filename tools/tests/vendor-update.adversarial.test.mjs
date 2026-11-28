@@ -313,6 +313,18 @@ describe("F5: workflow supply-chain hardening", () => {
   });
 });
 
+describe("workflow expressions use only contexts GitHub allows there", () => {
+  it("job-level env does not use the runner context (only available inside steps)", () => {
+    const jobEnvBlocks = [
+      ...workflowText().matchAll(/^ {4}env:\n((?: {6}.*\n)+)/gm),
+    ].map(([, block]) => block);
+    assert.ok(jobEnvBlocks.length > 0, "expected a job-level env block");
+    for (const block of jobEnvBlocks) {
+      assert.doesNotMatch(block, /\$\{\{\s*runner\./);
+    }
+  });
+});
+
 describe("F6: fetching upstream must not run user-configured git filters", () => {
   it("does not execute a smudge filter from the user's global git config", () => {
     fixture = createFixture();
