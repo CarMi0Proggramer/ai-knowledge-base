@@ -1,3 +1,4 @@
+use crate::context::{AgentKind, EnvOverrides, Scope};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
@@ -14,6 +15,25 @@ pub enum AgentArg {
     All,
 }
 
+impl From<ScopeArg> for Scope {
+    fn from(scope: ScopeArg) -> Scope {
+        match scope {
+            ScopeArg::Global => Scope::Global,
+            ScopeArg::Project => Scope::Project,
+        }
+    }
+}
+
+impl AgentArg {
+    pub fn agents(self) -> Vec<AgentKind> {
+        match self {
+            AgentArg::Claude => vec![AgentKind::Claude],
+            AgentArg::Kiro => vec![AgentKind::Kiro],
+            AgentArg::All => vec![AgentKind::Claude, AgentKind::Kiro],
+        }
+    }
+}
+
 #[derive(Args, Debug)]
 pub struct CommonArgs {
     #[arg(long, value_enum, default_value_t = ScopeArg::Global)]
@@ -24,6 +44,15 @@ pub struct CommonArgs {
 
     #[arg(long)]
     pub project_dir: Option<PathBuf>,
+}
+
+impl CommonArgs {
+    pub fn env_overrides(&self) -> EnvOverrides {
+        EnvOverrides {
+            scope: self.scope.into(),
+            project_dir: self.project_dir.clone(),
+        }
+    }
 }
 
 #[derive(Args, Debug)]
@@ -48,6 +77,13 @@ impl Command {
             Command::Install(_) => "install",
             Command::Uninstall(_) => "uninstall",
             Command::Doctor(_) => "doctor",
+        }
+    }
+
+    pub fn common_args(&self) -> &CommonArgs {
+        match self {
+            Command::Install(args) | Command::Uninstall(args) => &args.common,
+            Command::Doctor(args) => args,
         }
     }
 }

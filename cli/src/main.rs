@@ -1,10 +1,31 @@
 mod cli;
+mod context;
+mod error;
 
-use crate::cli::Cli;
+use crate::cli::{Cli, Command};
+use crate::context::Context;
 use clap::Parser;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
-    println!("{}: no implementado", cli.command.name());
+    let common = cli.command.common_args();
+    let context = Context::from_env(common.env_overrides())?;
+
+    match &cli.command {
+        Command::Install(args) if args.dry_run => {
+            print_target_dirs(&context, &common.agent.agents());
+        }
+        command => println!("{}: not implemented", command.name()),
+    }
     Ok(())
+}
+
+fn print_target_dirs(context: &Context, agents: &[context::AgentKind]) {
+    for agent in agents {
+        let label = match agent {
+            context::AgentKind::Claude => "claude",
+            context::AgentKind::Kiro => "kiro",
+        };
+        println!("{label}: {}", context.agent_dir(*agent).display());
+    }
 }

@@ -1,0 +1,170 @@
+use crate::error::ContextError;
+use std::path::PathBuf;
+
+pub const HOME_VARIABLE: &str = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+const CLAUDE_DIR_NAME: &str = ".claude";
+const KIRO_DIR_NAME: &str = ".kiro";
+const CLAUDE_INSTRUCTIONS_FILE: &str = "CLAUDE.md";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Scope {
+    Global,
+    Project,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AgentKind {
+    Claude,
+    Kiro,
+}
+
+pub struct ContextParams {
+    pub home: PathBuf,
+    pub project_dir: PathBuf,
+    pub scope: Scope,
+}
+
+pub struct EnvOverrides {
+    pub scope: Scope,
+    pub project_dir: Option<PathBuf>,
+}
+
+#[derive(Debug)]
+pub struct Context {
+    pub home: PathBuf,
+    pub project_dir: PathBuf,
+    pub scope: Scope,
+}
+
+impl Context {
+    pub fn new(params: ContextParams) -> Context {
+        Context {
+            home: params.home,
+            project_dir: params.project_dir,
+            scope: params.scope,
+        }
+    }
+
+    pub fn from_env(overrides: EnvOverrides) -> Result<Context, ContextError> {
+        let home = read_home()?;
+        let project_dir = match overrides.project_dir {
+            Some(project_dir) => project_dir,
+            None => std::env::current_dir()
+                .map_err(|source| ContextError::CurrentDirUnavailable { source })?,
+        };
+
+        Ok(Context::new(ContextParams {
+            home,
+            project_dir,
+            scope: overrides.scope,
+        }))
+    }
+
+    pub fn claude_dir(&self) -> PathBuf {
+        self.scope_root().join(CLAUDE_DIR_NAME)
+    }
+
+    pub fn kiro_dir(&self) -> PathBuf {
+        self.scope_root().join(KIRO_DIR_NAME)
+    }
+
+    // Will be used by the Claude adapter (task 06).
+    #[allow(dead_code)]
+    pub fn claude_md_path(&self) -> PathBuf {
+        match self.scope {
+            Scope::Global => self.claude_dir().join(CLAUDE_INSTRUCTIONS_FILE),
+            Scope::Project => self.project_dir.join(CLAUDE_INSTRUCTIONS_FILE),
+        }
+    }
+
+    pub fn agent_dir(&self, agent: AgentKind) -> PathBuf {
+        match agent {
+            AgentKind::Claude => self.claude_dir(),
+            AgentKind::Kiro => self.kiro_dir(),
+        }
+    }
+
+    fn scope_root(&self) -> &PathBuf {
+        match self.scope {
+            Scope::Global => &self.home,
+            Scope::Project => &self.project_dir,
+        }
+    }
+}
+
+fn read_home() -> Result<PathBuf, ContextError> {
+    let home = std::env::var_os(HOME_VARIABLE).ok_or(ContextError::HomeNotSet {
+        variable: HOME_VARIABLE,
+    })?;
+
+    if home.is_empty() {
+        return Err(ContextError::HomeEmpty {
+            variable: HOME_VARIABLE,
+        });
+    }
+
+    Ok(PathBuf::from(home))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn context_for(scope: Scope) -> Context {
+        Context::new(ContextParams {
+            home: PathBuf::from("/home/demo"),
+            project_dir: PathBuf::from("/work/project"),
+            scope,
+        })
+    }
+
+    #[test]
+    fn claude_dir_global_is_home_dot_claude() {
+        assert_eq!(
+            context_for(Scope::Global).claude_dir(),
+            PathBuf::from("/home/demo").join(".claude")
+        );
+    }
+
+    #[test]
+    fn claude_dir_project_is_project_dot_claude() {
+        assert_eq!(
+            context_for(Scope::Project).claude_dir(),
+            PathBuf::from("/work/project").join(".claude")
+        );
+    }
+
+    #[test]
+    fn kiro_dir_global_is_home_dot_kiro() {
+        assert_eq!(
+            context_for(Scope::Global).kiro_dir(),
+            PathBuf::from("/home/demo").join(".kiro")
+        );
+    }
+
+    #[test]
+    fn kiro_dir_project_is_project_dot_kiro() {
+        assert_eq!(
+            context_for(Scope::Project).kiro_dir(),
+            PathBuf::from("/work/project").join(".kiro")
+        );
+    }
+
+    #[test]
+    fn claude_md_path_global_is_inside_dot_claude() {
+        assert_eq!(
+            context_for(Scope::Global).claude_md_path(),
+            PathBuf::from("/home/demo")
+                .join(".claude")
+                .join("CLAUDE.md")
+        );
+    }
+
+    #[test]
+    fn claude_md_path_project_is_project_root() {
+        assert_eq!(
+            context_for(Scope::Project).claude_md_path(),
+            PathBuf::from("/work/project").join("CLAUDE.md")
+        );
+    }
+}

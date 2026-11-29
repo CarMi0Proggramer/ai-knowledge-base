@@ -1,9 +1,7 @@
-use assert_cmd::Command;
-use predicates::prelude::*;
+mod support;
 
-fn kb_command() -> Command {
-    Command::cargo_bin("kb").expect("el binario kb debe compilar")
-}
+use predicates::prelude::*;
+use support::{kb_command, kb_command_with_home};
 
 #[test]
 fn help_lists_three_commands() {
@@ -42,11 +40,12 @@ fn invalid_agent_fails() {
 
 #[test]
 fn install_dry_run_succeeds() {
-    kb_command()
+    let home = tempfile::TempDir::new().expect("HOME temporary directory");
+    kb_command_with_home(home.path())
         .args(["install", "--dry-run"])
         .assert()
         .success()
-        .stdout(predicate::str::contains("no implementado"));
+        .stdout(predicate::str::contains("claude:"));
 }
 
 #[test]
