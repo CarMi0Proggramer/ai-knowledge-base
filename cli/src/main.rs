@@ -1,8 +1,10 @@
 mod cli;
+mod content;
 mod context;
 mod error;
 
 use crate::cli::{Cli, Command};
+use crate::content::{ContentSource, EmbeddedContent, SkillOrigin};
 use crate::context::Context;
 use clap::Parser;
 
@@ -14,6 +16,7 @@ fn main() -> anyhow::Result<()> {
     match &cli.command {
         Command::Install(args) if args.dry_run => {
             print_target_dirs(&context, &common.agent.agents());
+            print_embedded_content(&EmbeddedContent)?;
         }
         command => println!("{}: not implemented", command.name()),
     }
@@ -28,4 +31,18 @@ fn print_target_dirs(context: &Context, agents: &[context::AgentKind]) {
         };
         println!("{label}: {}", context.agent_dir(*agent).display());
     }
+}
+
+fn print_embedded_content(source: &impl ContentSource) -> anyhow::Result<()> {
+    for skill in source.skills()? {
+        let origin = match skill.origin {
+            SkillOrigin::Own => "own",
+            SkillOrigin::Vendor => "vendor",
+        };
+
+        println!("skill: {} ({origin})", skill.name);
+    }
+
+    println!("knowledge files: {}", source.knowledge_files().len());
+    Ok(())
 }
