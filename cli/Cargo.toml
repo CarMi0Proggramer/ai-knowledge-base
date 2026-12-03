@@ -6,6 +6,8 @@ edition = "2024"
 [dependencies]
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
+cliclack = "0.5.7"
+console = "0.16"
 include_dir = "0.7.4"
 thiserror = "2.0.21"
 

@@ -2,13 +2,13 @@ use crate::context::{AgentKind, EnvOverrides, Scope};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
 
-#[derive(ValueEnum, Clone, Copy, Debug)]
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ScopeArg {
     Global,
     Project,
 }
 
-#[derive(ValueEnum, Clone, Copy, Debug)]
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AgentArg {
     Claude,
     Kiro,
@@ -24,6 +24,24 @@ impl From<ScopeArg> for Scope {
     }
 }
 
+impl From<Scope> for ScopeArg {
+    fn from(scope: Scope) -> ScopeArg {
+        match scope {
+            Scope::Global => ScopeArg::Global,
+            Scope::Project => ScopeArg::Project,
+        }
+    }
+}
+
+impl From<AgentKind> for AgentArg {
+    fn from(agent: AgentKind) -> AgentArg {
+        match agent {
+            AgentKind::Claude => AgentArg::Claude,
+            AgentKind::Kiro => AgentArg::Kiro,
+        }
+    }
+}
+
 impl AgentArg {
     pub fn agents(self) -> Vec<AgentKind> {
         match self {
@@ -34,7 +52,7 @@ impl AgentArg {
     }
 }
 
-#[derive(Args, Debug)]
+#[derive(Args, Debug, PartialEq, Eq)]
 pub struct CommonArgs {
     #[arg(long, value_enum, default_value_t = ScopeArg::Global)]
     pub scope: ScopeArg,
@@ -55,7 +73,7 @@ impl CommonArgs {
     }
 }
 
-#[derive(Args, Debug)]
+#[derive(Args, Debug, PartialEq, Eq)]
 pub struct MutatingArgs {
     #[command(flatten)]
     pub common: CommonArgs,
@@ -64,14 +82,41 @@ pub struct MutatingArgs {
     pub dry_run: bool,
 }
 
-#[derive(Subcommand, Debug)]
+#[derive(Subcommand, Debug, PartialEq, Eq)]
 pub enum Command {
     Install(MutatingArgs),
     Uninstall(MutatingArgs),
     Doctor(CommonArgs),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CommandKind {
+    Install,
+    Uninstall,
+    Doctor,
+}
+
+pub struct CommandParts {
+    pub kind: CommandKind,
+    pub common: CommonArgs,
+    pub dry_run: bool,
+}
+
 impl Command {
+    pub fn from_parts(parts: CommandParts) -> Command {
+        let CommandParts {
+            kind,
+            common,
+            dry_run,
+        } = parts;
+
+        match kind {
+            CommandKind::Install => Command::Install(MutatingArgs { common, dry_run }),
+            CommandKind::Uninstall => Command::Uninstall(MutatingArgs { common, dry_run }),
+            CommandKind::Doctor => Command::Doctor(common),
+        }
+    }
+
     pub fn name(&self) -> &'static str {
         match self {
             Command::Install(_) => "install",
@@ -96,5 +141,5 @@ impl Command {
 )]
 pub struct Cli {
     #[command(subcommand)]
-    pub command: Command,
+    pub command: Option<Command>,
 }
