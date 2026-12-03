@@ -69,8 +69,8 @@ Avoid both extremes: do not create a monolithic “god” module, and do not add
 - Prefer simple control flow, guard clauses, and early returns over deeply nested conditionals when appropriate.
 - Avoid functions with excessive parameters or too many unrelated responsibilities.
 - Replace unexplained magic numbers and strings with named constants when that improves clarity.
-- Write comments to explain non-obvious intent, constraints, or decisions—not to narrate obvious code.
-- Do not use comments as a substitute for simplifying confusing code.
+- Prefer self-explanatory code over comments. If a comment feels necessary, first try to rename, extract, or simplify the code until the comment becomes redundant.
+- Comments are a last resort: use them only for genuinely non-obvious constraints, external decisions, or context that cannot be expressed in code.
 - Prefer straightforward, explicit code over clever one-liners or unnecessary indirection.
 - Follow repository formatting, linting, import, and error-handling conventions unless they conflict with these mandatory standards.
 - Keep public interfaces and module contracts small, predictable, and documented where useful.
