@@ -1,3 +1,4 @@
+mod block;
 mod cli;
 mod content;
 mod context;
