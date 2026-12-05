@@ -10,7 +10,7 @@ pub fn plan_lines(ui: &Ui, plan: &Plan) -> Vec<String> {
         format!(
             "{} {}",
             ui.accent(action.verb()),
-            ui.muted(action.target().display())
+            ui.highlight(action.target().display())
         )
     });
     action_lines.chain(note_lines(ui, plan)).collect()

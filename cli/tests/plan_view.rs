@@ -6,6 +6,7 @@ use kb::ui::{OutputMode, Ui};
 use std::path::PathBuf;
 
 const ESCAPE_CHARACTER: char = '\u{1b}';
+const HIGHLIGHT_TRUE_COLOR: &str = "38;2;196;181;253m";
 
 fn plain_ui() -> Ui {
     Ui::new(OutputMode::Plain, ColorDepth::TrueColor)
@@ -92,6 +93,19 @@ fn styled_plan_lines_keep_every_note_verbatim() {
         assert!(
             lines.iter().any(|line| line.contains(note.as_str())),
             "note {note} missing from styled lines {lines:?}"
+        );
+    }
+}
+
+#[test]
+fn styled_plan_lines_paint_targets_with_highlight_color() {
+    let plan = sample_plan();
+    let lines = plan_lines(&styled_ui(), &plan);
+    for (line, action) in lines.iter().zip(plan.actions()) {
+        let highlighted_target = format!("{HIGHLIGHT_TRUE_COLOR}{}", action.target().display());
+        assert!(
+            line.contains(&highlighted_target),
+            "target not highlighted in {line:?}"
         );
     }
 }

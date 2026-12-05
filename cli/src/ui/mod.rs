@@ -64,6 +64,10 @@ impl Ui {
         self.paint(WARNING, text.to_string(), false)
     }
 
+    pub fn highlight(&self, text: impl Display) -> String {
+        self.paint(HIGHLIGHT, text.to_string(), false)
+    }
+
     pub fn muted(&self, text: impl Display) -> String {
         self.paint(DARK_PURPLE, text.to_string(), false)
     }
