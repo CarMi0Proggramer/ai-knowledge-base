@@ -1,5 +1,8 @@
 use super::Agent;
-use super::shared::{SharedInstall, SharedInstallParams, plan_skills_and_stub};
+use super::shared::{
+    SharedInstall, SharedInstallParams, UninstallCleanup, finish_uninstall, plan_skills_and_stub,
+    plan_skills_removal, skills_dir,
+};
 use crate::content::ContentSource;
 use crate::context::{AgentKind, Context};
 use crate::error::AgentError;
@@ -63,11 +66,29 @@ impl Agent for KiroAgent {
         Ok(plan)
     }
 
-    fn plan_uninstall(&self, _ctx: &Context) -> Result<Plan, AgentError> {
-        Err(AgentError::NotImplemented {
-            agent: self.kind().name(),
-            operation: "uninstall",
-        })
+    fn plan_uninstall(&self, ctx: &Context) -> Result<Plan, AgentError> {
+        let mut plan = Plan::new();
+        let steering_path = Self::steering_path(ctx);
+        match inspect_steering(&steering_path)? {
+            SteeringState::Managed => plan.push(Action::RemoveFile {
+                path: steering_path.clone(),
+            }),
+            SteeringState::Foreign => plan.note(format!(
+                "kept {}: it was not created by kb",
+                steering_path.display()
+            )),
+            SteeringState::Missing => {}
+        }
+        plan.merge(plan_skills_removal(ctx, self.kind())?);
+
+        let steering_dir = ctx.kiro_dir().join(STEERING_DIR_NAME);
+        Ok(finish_uninstall(
+            plan,
+            UninstallCleanup {
+                agent: self.kind(),
+                dirs_to_prune: &[steering_dir, skills_dir(ctx, self.kind()), ctx.kiro_dir()],
+            },
+        ))
     }
 }
 
@@ -154,13 +175,16 @@ mod tests {
     }
 
     #[test]
-    fn plan_uninstall_is_not_implemented_yet() {
+    fn plan_uninstall_without_install_only_notes() {
         let context = Context::new(crate::context::ContextParams {
             home: PathBuf::from("/nonexistent-kb-test-home"),
             project_dir: PathBuf::from("/work/project"),
             scope: crate::context::Scope::Global,
         });
-        let result = KiroAgent.plan_uninstall(&context);
-        assert!(matches!(result, Err(AgentError::NotImplemented { .. })));
+        let plan = KiroAgent
+            .plan_uninstall(&context)
+            .expect("kiro uninstall plan");
+        assert!(plan.actions().is_empty());
+        assert_eq!(plan.notes(), ["kiro: nothing installed by kb was found"]);
     }
 }

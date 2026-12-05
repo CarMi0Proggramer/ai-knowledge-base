@@ -3,7 +3,11 @@ use super::*;
 const ESCAPE_CHARACTER: char = '\u{1b}';
 
 fn every_line(ui: &Ui) -> Vec<String> {
-    vec![ui.muted("note"), ui.item("skill", "kb-new-feature (own)")]
+    vec![
+        ui.muted("note"),
+        ui.heading("Claude"),
+        ui.item("skill", "kb-new-feature (own)"),
+    ]
 }
 
 #[test]
@@ -64,4 +68,10 @@ fn output_mode_is_styled_on_a_terminal_without_no_color() {
         no_color_is_set: false,
     });
     assert_eq!(mode, OutputMode::Styled);
+}
+
+#[test]
+fn plain_heading_is_the_bare_title() {
+    let ui = Ui::new(OutputMode::Plain, ColorDepth::TrueColor);
+    assert_eq!(ui.heading("Kiro"), "Kiro");
 }

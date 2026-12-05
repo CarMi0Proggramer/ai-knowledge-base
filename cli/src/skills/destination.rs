@@ -46,7 +46,7 @@ pub fn inspect_destination(
     }
 }
 
-fn has_marker(destination: &Path) -> Result<bool, SkillsError> {
+pub(super) fn has_marker(destination: &Path) -> Result<bool, SkillsError> {
     let marker = destination.join(MANAGED_MARKER_FILE);
     Ok(metadata_if_exists(&marker)?.is_some_and(|metadata| metadata.is_file()))
 }
@@ -72,7 +72,7 @@ fn read_tree(root: &Path, directory: &Path, tree: &mut FileTree) -> Result<bool,
     Ok(only_regular_files)
 }
 
-fn metadata_if_exists(path: &Path) -> Result<Option<fs::Metadata>, SkillsError> {
+pub(super) fn metadata_if_exists(path: &Path) -> Result<Option<fs::Metadata>, SkillsError> {
     match fs::symlink_metadata(path) {
         Ok(metadata) => Ok(Some(metadata)),
         Err(io_failure) if io_failure.kind() == io::ErrorKind::NotFound => Ok(None),
@@ -80,7 +80,7 @@ fn metadata_if_exists(path: &Path) -> Result<Option<fs::Metadata>, SkillsError> 
     }
 }
 
-fn inspect_error_at(path: &Path) -> impl FnOnce(io::Error) -> SkillsError {
+pub(super) fn inspect_error_at(path: &Path) -> impl FnOnce(io::Error) -> SkillsError {
     let path = path.to_owned();
     move |source| SkillsError::Inspect { path, source }
 }

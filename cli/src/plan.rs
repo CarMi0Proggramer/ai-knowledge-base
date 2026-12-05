@@ -29,6 +29,12 @@ pub enum Action {
     RemoveDir {
         path: PathBuf,
     },
+    RemoveFile {
+        path: PathBuf,
+    },
+    RemoveDirIfEmpty {
+        path: PathBuf,
+    },
 }
 
 impl Action {
@@ -39,6 +45,8 @@ impl Action {
             Action::UpsertBlock { .. } => "upsert block in".to_owned(),
             Action::RemoveBlock { .. } => "remove block from".to_owned(),
             Action::RemoveDir { .. } => "remove directory".to_owned(),
+            Action::RemoveFile { .. } => "remove file".to_owned(),
+            Action::RemoveDirIfEmpty { .. } => "remove directory if empty".to_owned(),
         }
     }
 
@@ -47,7 +55,9 @@ impl Action {
             Action::WriteFile { path, .. }
             | Action::UpsertBlock { path, .. }
             | Action::RemoveBlock { path }
-            | Action::RemoveDir { path } => path,
+            | Action::RemoveDir { path }
+            | Action::RemoveFile { path }
+            | Action::RemoveDirIfEmpty { path } => path,
             Action::CopyDir { to, .. } => to,
         }
     }

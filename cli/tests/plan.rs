@@ -99,6 +99,34 @@ fn remove_dir_action_displays_remove_directory_path() {
 }
 
 #[test]
+fn remove_file_action_displays_remove_file_path() {
+    let action = Action::RemoveFile {
+        path: PathBuf::from("/home/user/.kiro/steering/kb.md"),
+    };
+    assert_eq!(action.verb(), "remove file");
+    assert_eq!(
+        action.target(),
+        Path::new("/home/user/.kiro/steering/kb.md")
+    );
+    assert_eq!(
+        action.to_string(),
+        "remove file /home/user/.kiro/steering/kb.md"
+    );
+}
+
+#[test]
+fn remove_dir_if_empty_action_displays_its_condition() {
+    let action = Action::RemoveDirIfEmpty {
+        path: PathBuf::from("/home/user/.kiro"),
+    };
+    assert_eq!(action.verb(), "remove directory if empty");
+    assert_eq!(
+        action.to_string(),
+        "remove directory if empty /home/user/.kiro"
+    );
+}
+
+#[test]
 fn new_plan_is_empty_and_displays_as_empty_string() {
     let plan = Plan::new();
     assert!(plan.actions().is_empty());

@@ -25,6 +25,13 @@ impl AgentKind {
             AgentKind::Kiro => "kiro",
         }
     }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            AgentKind::Claude => "Claude",
+            AgentKind::Kiro => "Kiro",
+        }
+    }
 }
 
 pub struct ContextParams {

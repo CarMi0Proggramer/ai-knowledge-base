@@ -38,6 +38,14 @@ pub fn report_lines(ui: &Ui, report: &ApplyReport) -> Vec<String> {
 }
 
 impl Ui {
+    pub fn print_section_start(&self, title: &str) {
+        self.print(self.heading(title));
+    }
+
+    pub fn print_section_end(&self) {
+        self.print("");
+    }
+
     pub fn print_plan(&self, plan: &Plan) {
         for line in plan_lines(self, plan) {
             self.print(line);

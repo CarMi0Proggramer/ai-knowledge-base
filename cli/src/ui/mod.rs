@@ -72,6 +72,10 @@ impl Ui {
         self.paint(DARK_PURPLE, text.to_string(), false)
     }
 
+    pub fn heading(&self, text: impl Display) -> String {
+        self.paint(HIGHLIGHT, text.to_string(), true)
+    }
+
     pub fn item(&self, label: impl Display, value: impl Display) -> String {
         match self.mode {
             OutputMode::Plain => format!("{label}: {value}"),

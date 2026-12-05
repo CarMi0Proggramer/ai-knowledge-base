@@ -1,9 +1,17 @@
 use super::Agent;
-use super::shared::{SharedInstall, SharedInstallParams, plan_skills_and_stub};
+use super::shared::{
+    SharedInstall, SharedInstallParams, UninstallCleanup, finish_uninstall, plan_skills_and_stub,
+    plan_skills_removal, skills_dir,
+};
+use crate::block;
 use crate::content::ContentSource;
 use crate::context::{AgentKind, Context};
 use crate::error::AgentError;
+use crate::executor::backup_path;
 use crate::plan::{Action, Plan};
+use std::fs;
+use std::io;
+use std::path::Path;
 
 pub struct ClaudeAgent;
 
@@ -28,12 +36,44 @@ impl Agent for ClaudeAgent {
         Ok(plan)
     }
 
-    fn plan_uninstall(&self, _ctx: &Context) -> Result<Plan, AgentError> {
-        Err(AgentError::NotImplemented {
-            agent: self.kind().name(),
-            operation: "uninstall",
-        })
+    fn plan_uninstall(&self, ctx: &Context) -> Result<Plan, AgentError> {
+        let mut plan = plan_skills_removal(ctx, self.kind())?;
+        let claude_md = ctx.claude_md_path();
+        if may_hold_kb_block(&claude_md)? {
+            plan.push(Action::RemoveBlock {
+                path: claude_md.clone(),
+            });
+        }
+
+        let backup = backup_path(&claude_md)?;
+        if fs::symlink_metadata(&backup).is_ok() {
+            plan.note(format!("kept backup {}", backup.display()));
+        }
+        Ok(finish_uninstall(
+            plan,
+            UninstallCleanup {
+                agent: self.kind(),
+                dirs_to_prune: &[skills_dir(ctx, self.kind()), ctx.claude_dir()],
+            },
+        ))
     }
+}
+
+fn may_hold_kb_block(path: &Path) -> Result<bool, AgentError> {
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(false),
+        Err(source) => {
+            return Err(AgentError::Inspect {
+                path: path.to_owned(),
+                source,
+            });
+        }
+    };
+    let Ok(text) = String::from_utf8(bytes) else {
+        return Ok(false);
+    };
+    Ok(!matches!(block::find_block(&text), Ok(None)))
 }
 
 #[cfg(test)]
@@ -92,8 +132,27 @@ mod tests {
     }
 
     #[test]
-    fn plan_uninstall_is_not_implemented_yet() {
-        let result = ClaudeAgent.plan_uninstall(&global_context());
-        assert!(matches!(result, Err(AgentError::NotImplemented { .. })));
+    fn plan_uninstall_without_install_only_notes() {
+        let plan = ClaudeAgent
+            .plan_uninstall(&global_context())
+            .expect("claude uninstall plan");
+        assert!(plan.actions().is_empty());
+        assert_eq!(plan.notes(), ["claude: nothing installed by kb was found"]);
+    }
+
+    #[test]
+    fn file_without_block_does_not_hold_kb_block() {
+        let directory = tempfile::TempDir::new().expect("temporary directory");
+        let path = directory.path().join("CLAUDE.md");
+        fs::write(&path, "# Mine\n").expect("write CLAUDE.md");
+        assert!(!may_hold_kb_block(&path).expect("inspect"));
+    }
+
+    #[test]
+    fn corrupt_block_is_kept_in_the_plan_for_the_executor_to_reject() {
+        let directory = tempfile::TempDir::new().expect("temporary directory");
+        let path = directory.path().join("CLAUDE.md");
+        fs::write(&path, "<!-- kb:start -->\nno end\n").expect("write CLAUDE.md");
+        assert!(may_hold_kb_block(&path).expect("inspect"));
     }
 }

@@ -1,17 +1,37 @@
 use clap::{CommandFactory, Parser};
-use kb::agents::agents_for;
+use kb::agents::{Agent, agents_for};
 use kb::cli::{Cli, Command, MutatingArgs};
 use kb::content::{ContentSource, EmbeddedContent, SkillOrigin};
 use kb::context::{AgentKind, Context};
+use kb::error::AgentError;
 use kb::executor;
 use kb::interactive::answers::into_command;
 use kb::interactive::{self, WizardOutcome};
 use kb::plan::Plan;
 use kb::ui::Ui;
 use std::io::IsTerminal;
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 const USAGE_ERROR_CODE: u8 = 2;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Operation {
+    Install,
+    Uninstall,
+}
+
+struct MutatingRun<'a> {
+    args: &'a MutatingArgs,
+    context: &'a Context,
+    ui: &'a Ui,
+}
+
+struct AgentPlan {
+    agent: AgentKind,
+    agent_dir: PathBuf,
+    plan: Plan,
+}
 
 fn main() -> anyhow::Result<ExitCode> {
     let cli = Cli::parse();
@@ -47,37 +67,82 @@ fn run_command(command: &Command, ui: &Ui) -> anyhow::Result<()> {
     let context = Context::from_env(common.env_overrides())?;
 
     match command {
-        Command::Install(args) => run_install(args, &context, ui)?,
-        command => ui.print(ui.muted(format!("{}: not implemented", command.name()))),
+        Command::Install(args) => MutatingRun {
+            args,
+            context: &context,
+            ui,
+        }
+        .execute(Operation::Install),
+        Command::Uninstall(args) => MutatingRun {
+            args,
+            context: &context,
+            ui,
+        }
+        .execute(Operation::Uninstall),
+        command => {
+            ui.print(ui.muted(format!("{}: not implemented", command.name())));
+            Ok(())
+        }
     }
-    Ok(())
 }
 
-fn run_install(args: &MutatingArgs, context: &Context, ui: &Ui) -> anyhow::Result<()> {
-    let plan = plan_install(args, context)?;
-
-    if args.dry_run {
-        print_target_dirs(context, &args.common.agent.agents(), ui);
-        print_embedded_content(&EmbeddedContent, ui)?;
-        ui.print_plan(&plan);
-    } else {
-        ui.print_report(&executor::apply(&plan)?);
-        ui.print_notes(&plan);
+impl MutatingRun<'_> {
+    fn execute(&self, operation: Operation) -> anyhow::Result<()> {
+        let plans = self.plan_per_agent(operation)?;
+        if !self.args.dry_run {
+            return self.apply(&plans);
+        }
+        if operation == Operation::Install {
+            print_embedded_content(&EmbeddedContent, self.ui)?;
+        }
+        self.preview(&plans);
+        Ok(())
     }
-    Ok(())
-}
 
-fn plan_install(args: &MutatingArgs, context: &Context) -> anyhow::Result<Plan> {
-    let mut plan = Plan::new();
-    for agent in agents_for(args.common.agent) {
-        plan.merge(agent.plan_install(context, &EmbeddedContent)?);
+    fn plan_per_agent(&self, operation: Operation) -> anyhow::Result<Vec<AgentPlan>> {
+        agents_for(self.args.common.agent)
+            .iter()
+            .map(|agent| {
+                Ok(AgentPlan {
+                    agent: agent.kind(),
+                    agent_dir: self.context.agent_dir(agent.kind()),
+                    plan: self.plan_for(agent.as_ref(), operation)?,
+                })
+            })
+            .collect()
     }
-    Ok(plan)
-}
 
-fn print_target_dirs(context: &Context, agents: &[AgentKind], ui: &Ui) {
-    for agent in agents {
-        ui.print(ui.item(agent.name(), context.agent_dir(*agent).display()));
+    fn plan_for(&self, agent: &dyn Agent, operation: Operation) -> Result<Plan, AgentError> {
+        match operation {
+            Operation::Install => agent.plan_install(self.context, &EmbeddedContent),
+            Operation::Uninstall => agent.plan_uninstall(self.context),
+        }
+    }
+
+    fn apply(&self, plans: &[AgentPlan]) -> anyhow::Result<()> {
+        for agent_plan in plans {
+            executor::validate(&agent_plan.plan)?;
+        }
+        for agent_plan in plans {
+            let report = executor::apply(&agent_plan.plan)?;
+            self.ui.print_section_start(agent_plan.agent.title());
+            self.ui.print_report(&report);
+            self.ui.print_notes(&agent_plan.plan);
+            self.ui.print_section_end();
+        }
+        Ok(())
+    }
+
+    fn preview(&self, plans: &[AgentPlan]) {
+        for agent_plan in plans {
+            self.ui.print_section_start(agent_plan.agent.title());
+            self.ui.print(
+                self.ui
+                    .item(agent_plan.agent.name(), agent_plan.agent_dir.display()),
+            );
+            self.ui.print_plan(&agent_plan.plan);
+            self.ui.print_section_end();
+        }
     }
 }
 
@@ -92,5 +157,6 @@ fn print_embedded_content(source: &impl ContentSource, ui: &Ui) -> anyhow::Resul
     }
 
     ui.print(ui.item("knowledge files", source.knowledge_files().len()));
+    ui.print_section_end();
     Ok(())
 }

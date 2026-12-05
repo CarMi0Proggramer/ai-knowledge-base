@@ -22,7 +22,7 @@ enum ActionOutcome {
 }
 
 pub fn apply(plan: &Plan) -> Result<ApplyReport, ExecutorError> {
-    validate_before_any_change(plan)?;
+    validate(plan)?;
 
     let mut report = ApplyReport::default();
     for action in plan.actions() {
@@ -34,14 +34,14 @@ pub fn apply(plan: &Plan) -> Result<ApplyReport, ExecutorError> {
     Ok(report)
 }
 
-fn validate_before_any_change(plan: &Plan) -> Result<(), ExecutorError> {
+pub fn validate(plan: &Plan) -> Result<(), ExecutorError> {
     for action in plan.actions() {
         match action {
             Action::UpsertBlock { path, .. } | Action::RemoveBlock { path } => {
                 file_name_of(path)?;
                 read_block_file(path)?;
             }
-            Action::WriteFile { path, .. } => {
+            Action::WriteFile { path, .. } | Action::RemoveFile { path } => {
                 file_name_of(path)?;
             }
             Action::CopyDir { from_files, to } => {
@@ -50,7 +50,7 @@ fn validate_before_any_change(plan: &Plan) -> Result<(), ExecutorError> {
                     file_name_of(&to.join(&planned_file.relative_path))?;
                 }
             }
-            Action::RemoveDir { .. } => {}
+            Action::RemoveDir { .. } | Action::RemoveDirIfEmpty { .. } => {}
         }
     }
     Ok(())
@@ -81,6 +81,8 @@ fn apply_action(
         Action::UpsertBlock { path, body } => upsert_block_in_file(path, body, backups_created),
         Action::RemoveBlock { path } => remove_block_from_file(path, backups_created),
         Action::RemoveDir { path } => remove_directory(path),
+        Action::RemoveFile { path } => remove_file(path),
+        Action::RemoveDirIfEmpty { path } => remove_directory_if_empty(path),
     }
 }
 
@@ -126,10 +128,10 @@ fn remove_block_from_file(
     if remaining_text == existing_text {
         return Ok(ActionOutcome::Unchanged);
     }
-    create_backup_once(path, backups_created)?;
     if remaining_text.trim().is_empty() {
         fs::remove_file(path).map_err(io_error_at(path))?;
     } else {
+        create_backup_once(path, backups_created)?;
         write_atomically(path, remaining_text.as_bytes())?;
     }
     Ok(ActionOutcome::Changed)
@@ -139,6 +141,31 @@ fn remove_directory(path: &Path) -> Result<ActionOutcome, ExecutorError> {
     match fs::remove_dir_all(path) {
         Ok(()) => Ok(ActionOutcome::Changed),
         Err(io_failure) if io_failure.kind() == io::ErrorKind::NotFound => {
+            Ok(ActionOutcome::Unchanged)
+        }
+        Err(io_failure) => Err(io_error_at(path)(io_failure)),
+    }
+}
+
+fn remove_file(path: &Path) -> Result<ActionOutcome, ExecutorError> {
+    match fs::remove_file(path) {
+        Ok(()) => Ok(ActionOutcome::Changed),
+        Err(io_failure) if io_failure.kind() == io::ErrorKind::NotFound => {
+            Ok(ActionOutcome::Unchanged)
+        }
+        Err(io_failure) => Err(io_error_at(path)(io_failure)),
+    }
+}
+
+fn remove_directory_if_empty(path: &Path) -> Result<ActionOutcome, ExecutorError> {
+    match fs::remove_dir(path) {
+        Ok(()) => Ok(ActionOutcome::Changed),
+        Err(io_failure)
+            if matches!(
+                io_failure.kind(),
+                io::ErrorKind::NotFound | io::ErrorKind::DirectoryNotEmpty
+            ) =>
+        {
             Ok(ActionOutcome::Unchanged)
         }
         Err(io_failure) => Err(io_error_at(path)(io_failure)),
@@ -172,19 +199,20 @@ fn write_if_changed(path: &Path, contents: &[u8]) -> Result<ActionOutcome, Execu
     Ok(ActionOutcome::Changed)
 }
 
+pub fn backup_path(path: &Path) -> Result<PathBuf, ExecutorError> {
+    with_suffix(path, BACKUP_SUFFIX)
+}
+
 fn create_backup_once(
     path: &Path,
     backups_created: &mut Vec<PathBuf>,
 ) -> Result<(), ExecutorError> {
-    let backup_path = with_suffix(path, BACKUP_SUFFIX)?;
-    if backup_path
-        .try_exists()
-        .map_err(io_error_at(&backup_path))?
-    {
+    let backup = backup_path(path)?;
+    if backup.try_exists().map_err(io_error_at(&backup))? {
         return Ok(());
     }
-    fs::copy(path, &backup_path).map_err(io_error_at(&backup_path))?;
-    backups_created.push(backup_path);
+    fs::copy(path, &backup).map_err(io_error_at(&backup))?;
+    backups_created.push(backup);
     Ok(())
 }
 

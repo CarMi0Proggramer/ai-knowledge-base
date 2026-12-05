@@ -89,12 +89,6 @@ pub enum SkillsError {
 
 #[derive(Debug, Error)]
 pub enum AgentError {
-    #[error("{agent}: {operation} is not implemented yet")]
-    NotImplemented {
-        agent: &'static str,
-        operation: &'static str,
-    },
-
     #[error("could not inspect `{path}`")]
     Inspect {
         path: PathBuf,
@@ -107,4 +101,7 @@ pub enum AgentError {
 
     #[error(transparent)]
     Skills(#[from] SkillsError),
+
+    #[error(transparent)]
+    Executor(#[from] ExecutorError),
 }
