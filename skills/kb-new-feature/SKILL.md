@@ -6,43 +6,43 @@ description: Executes a new feature or bug fix following my engineering workflow
 
 How I want a task executed. Small, well understood changes can skip the heavy steps, but never skip understanding and validation.
 
-## Locate the knowledge base
+## Knowledge base
 
-Use `$KB_HOME`, the root of the knowledge-base repository. If it is unset or the folder does not exist, stop and ask the user where it is. The documents live in `$KB_HOME/knowledge/`, and every KB path below is relative to that folder.
+The KB documents live in `{{KB_REFERENCES}}/`. Read them from there, not from memory.
 
 ## Step 1. Understand
 
 - Inspect the relevant source, tests, dependencies, versions and nearby architecture before writing code.
-- Read `$KB_HOME/knowledge/README.md`, then only the KB files relevant to the task. Always read `standards/software-creation-standards.md` and `standards/testing.md`.
-- Look for project overrides in `projects/<repository-folder-name>/`. That folder is private and may not exist. If it does, read every file in it whose scope matches the current repository. Those files override the rest of the KB for this repository.
-- Identify the language of the code you will touch and read its guide in `technology-guides/languages/` when one exists (`typescript.md`, `go.md`, `rust.md`). It maps each general rule to that language. Its "Idioms and KB rules" table says where the language's idiom wins over my preference.
+- Read `{{KB_REFERENCES}}/README.md`, then only the KB files relevant to the task. Always read `{{KB_REFERENCES}}/standards/software-creation-standards.md` and `{{KB_REFERENCES}}/standards/testing.md`.
+- Look for project overrides in `{{KB_REFERENCES}}/projects/<repository-folder-name>/`. That folder is private and may not exist. If it does, read every file in it whose scope matches the current repository. Those files override the rest of the KB for this repository.
+- Identify the language of the code you will touch and read its guide in `{{KB_REFERENCES}}/technology-guides/languages/` when one exists (`typescript.md`, `go.md`, `rust.md`). It maps each general rule to that language. Its "Idioms and KB rules" table says where the language's idiom wins over my preference.
 - Check the line count of every file you are likely to modify. A file at or over 500 lines gets no more code. Extract first.
 - If a requirement is ambiguous or the decision is consequential, ask. Otherwise state your assumptions and continue.
-- If the work item comes from Azure DevOps, follow `workflows/azure-devops-work-item.md` before coding.
+- If the work item comes from Azure DevOps, follow `{{KB_REFERENCES}}/workflows/azure-devops-work-item.md` before coding.
 
 ## Step 2. Plan
 
-- Write a short plan when the task touches several files or responsibilities: affected modules, where each new file goes (`architecture/scope-based-organization.md`), and test strategy.
+- Write a short plan when the task touches several files or responsibilities: affected modules, where each new file goes (`{{KB_REFERENCES}}/architecture/scope-based-organization.md`), and test strategy.
 - Compare alternatives only when the decision matters. Prefer the simplest design that meets the current need. Use `kb-pattern-advisor` if a pattern seems relevant.
-- If you notice a refactor opportunity, ask before doing it (`preferences/refactor.md`).
+- If you notice a refactor opportunity, ask before doing it (`{{KB_REFERENCES}}/preferences/refactor.md`).
 
 ## Step 3. Tests
 
-- Follow `preferences/testing.md` for the approach: few unit tests, tests that cover the feature end to end, and at least one property-based or adversarial test for a new feature.
+- Follow `{{KB_REFERENCES}}/preferences/testing.md` for the approach: few unit tests, tests that cover the feature end to end, and at least one property-based or adversarial test for a new feature.
 - Bug fix: write a regression test that fails before the fix.
 - If sub-agents are available, delegate test writing to one with only the context it needs, then write the code that makes them pass.
 
 ## Step 4. Implement
 
 - Follow existing sound conventions. Do not copy legacy anti-patterns into new code.
-- Names: no single-letter names (`standards/naming-conventions.md`).
-- Three or more parameters: one object parameter (`standards/function-parameters.md`).
-- Validate input at boundaries with maximum limits (`standards/input-validation.md`).
+- Names: no single-letter names (`{{KB_REFERENCES}}/standards/naming-conventions.md`).
+- Three or more parameters: one object parameter (`{{KB_REFERENCES}}/standards/function-parameters.md`).
+- Validate input at boundaries with maximum limits (`{{KB_REFERENCES}}/standards/input-validation.md`).
 - Keep the change focused. No unrequested features, no unrelated cleanup.
 
 ## Step 5. Validate
 
-- Run the mechanical checks: `node $KB_HOME/checks/scripts/check-file-size.mjs <project-root>`, then the project's tests, lint and type-check (the language guide names the linter and KB config, for example eslint, golangci-lint or cargo clippy). Run only the relevant tests during work and the full suite once at the end, unless a project rule says otherwise.
+- Run the mechanical checks. File size: if the project has a file-size check script, run it; otherwise count the lines of every touched file with `wc -l`. Then run the project's tests, lint and type-check (the language guide names the linter and KB config, for example eslint, golangci-lint or cargo clippy). Run only the relevant tests during work and the full suite once at the end, unless a project rule says otherwise.
 - Never destructive or irreversible actions without asking (`git reset --hard`, drops, deletes, pushes, deploys).
 - For a final check, use `kb-code-review`.
 
@@ -50,8 +50,8 @@ Use `$KB_HOME`, the root of the knowledge-base repository. If it is unset or the
 
 Only when the user asks for a commit or the task includes one. Never push or open a pull request without asking.
 
-- Read `standards/git-conventions.md` (Conventional Commits).
-- Look for `projects/<repository-folder-name>/commit-messages.md`. If it exists, apply it on top. Where they conflict, the project file wins.
+- Read `{{KB_REFERENCES}}/standards/git-conventions.md` (Conventional Commits).
+- Look for `{{KB_REFERENCES}}/projects/<repository-folder-name>/commit-messages.md`. If it exists, apply it on top. Where they conflict, the project file wins.
 - If the override requires data you do not have, such as a work item number, ask. Do not invent it or infer it from the branch name.
 - One logical change per commit. If the change fits two types, make two commits.
 - Show the final message to the user in the report.
@@ -62,7 +62,7 @@ Finish with:
 
 - **Implemented:** what changed.
 - **Structure:** modules created or modified and why.
-- **File-size check:** every touched source file at or below 500 lines (state the result of the script).
+- **File-size check:** every touched source file at or below 500 lines (state the result of the script or of `wc -l`).
 - **Verification:** commands actually run and their results. Never claim a pass you did not observe.
 - **Commits:** the messages used, if any were made.
 - **Known limitations:** assumptions and checks that could not be run.

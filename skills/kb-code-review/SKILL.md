@@ -7,25 +7,25 @@ description: Reviews a diff, files or a finished task against my developer knowl
 
 Review code against my knowledge base. The goal is evidence-based findings, not a style opinion.
 
-## Locate the knowledge base
+## Knowledge base
 
-Use `$KB_HOME`, the root of the knowledge-base repository. If it is unset or the folder does not exist, stop and ask the user where it is. The documents live in `$KB_HOME/knowledge/`, and every KB path below is relative to that folder. Do not review from memory.
+The KB documents live in `{{KB_REFERENCES}}/`. Do not review from memory.
 
-Read `$KB_HOME/knowledge/README.md` first. It maps every file and its level (MUST, SHOULD, MAY, AVOID).
+Read `{{KB_REFERENCES}}/README.md` first. It maps every file and its level (MUST, SHOULD, MAY, AVOID).
 
 ## Process
 
 1. **Scope.** Identify what changed (`git diff`, the files named, or the files touched by the task). Review only that code. Do not report problems in untouched legacy code.
 2. **Run the mechanical checks first** when the tools exist:
-   - `node $KB_HOME/checks/scripts/check-file-size.mjs <project-root>` for the 500-line limit.
-   - The project's lint, type-check and test commands. The guide for the code's language (`technology-guides/languages/`) names the linter and the KB config to use, for example `$KB_HOME/checks/eslint/kb.eslint.config.mjs` for TypeScript or `$KB_HOME/checks/clippy/clippy.toml` for Rust.
+   - The 500-line limit: the project's file-size check script if it has one, otherwise `wc -l` on every file in scope.
+   - The project's lint, type-check and test commands. The guide for the code's language (`{{KB_REFERENCES}}/technology-guides/languages/`) names the linter and the rules to enable. Use the lint config the project already has.
      A failing check is a confirmed finding. Do not re-judge it by reading.
 3. **Load only the relevant KB files** (progressive disclosure). Typical mapping:
-   - names, parameters, DRY, validation, tests → `standards/`
-   - folder placement, imports between layers → `architecture/scope-based-organization.md`
-   - conditionals, typing, imports, patterns, testing approach → `preferences/`
-   - technology specifics → `technology-guides/`. Always read the guide for each language in the reviewed code (`technology-guides/languages/typescript.md`, `go.md`, `rust.md`). It maps each general rule to that language and lists the idioms that conflict with the KB.
-   - the repository has a file in `projects/<name>/` → read it, it overrides the rest inside that repository
+   - names, parameters, DRY, validation, tests → `{{KB_REFERENCES}}/standards/`
+   - folder placement, imports between layers → `{{KB_REFERENCES}}/architecture/scope-based-organization.md`
+   - conditionals, typing, imports, patterns, testing approach → `{{KB_REFERENCES}}/preferences/`
+   - technology specifics → `{{KB_REFERENCES}}/technology-guides/`. Always read the guide for each language in the reviewed code (`{{KB_REFERENCES}}/technology-guides/languages/typescript.md`, `go.md`, `rust.md`). It maps each general rule to that language and lists the idioms that conflict with the KB.
+   - the repository has a file in `{{KB_REFERENCES}}/projects/<name>/` → read it, it overrides the rest inside that repository
 4. **Judge each rule against the code** and keep only findings you can point to with `file:line`.
 5. **Verify independently.** If the platform has sub-agents, give the candidate findings to a fresh agent that did not write them and ask it to try to disprove each one. If the code under review was written in this same session, never review it as its own author without this step, or say plainly that the review is not independent.
 
