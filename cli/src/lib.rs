@@ -3,5 +3,7 @@ pub mod cli;
 pub mod content;
 pub mod context;
 pub mod error;
+pub mod executor;
 pub mod interactive;
+pub mod plan;
 pub mod ui;

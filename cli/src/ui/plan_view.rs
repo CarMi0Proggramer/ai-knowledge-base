@@ -1,0 +1,50 @@
+use crate::executor::ApplyReport;
+use crate::plan::{NOTE_PREFIX, Plan};
+use crate::ui::Ui;
+
+const NOTHING_TO_CHANGE: &str = "nothing to change";
+const BACKUP_LABEL: &str = "backup";
+
+pub fn plan_lines(ui: &Ui, plan: &Plan) -> Vec<String> {
+    let action_lines = plan.actions().iter().map(|action| {
+        format!(
+            "{} {}",
+            ui.accent(action.verb()),
+            ui.muted(action.target().display())
+        )
+    });
+    let note_lines = plan
+        .notes()
+        .iter()
+        .map(|note| ui.warning(format!("{NOTE_PREFIX}{note}")));
+
+    action_lines.chain(note_lines).collect()
+}
+
+pub fn report_lines(ui: &Ui, report: &ApplyReport) -> Vec<String> {
+    if report.applied.is_empty() && report.backups_created.is_empty() {
+        return vec![ui.muted(NOTHING_TO_CHANGE)];
+    }
+
+    let applied_lines = report.applied.iter().map(|applied| ui.accent(applied));
+    let backup_lines = report
+        .backups_created
+        .iter()
+        .map(|backup_path| ui.item(BACKUP_LABEL, backup_path.display()));
+
+    applied_lines.chain(backup_lines).collect()
+}
+
+impl Ui {
+    pub fn print_plan(&self, plan: &Plan) {
+        for line in plan_lines(self, plan) {
+            self.print(line);
+        }
+    }
+
+    pub fn print_report(&self, report: &ApplyReport) {
+        for line in report_lines(self, report) {
+            self.print(line);
+        }
+    }
+}

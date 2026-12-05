@@ -1,6 +1,7 @@
+pub mod plan_view;
 pub mod theme;
 
-use self::theme::{ACCENT, ColorDepth, DARK_PURPLE, HIGHLIGHT, PaletteColor};
+use self::theme::{ACCENT, ColorDepth, DARK_PURPLE, HIGHLIGHT, PaletteColor, WARNING};
 use std::fmt::Display;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,6 +54,14 @@ impl Ui {
 
     pub fn color_depth(&self) -> ColorDepth {
         self.depth
+    }
+
+    pub fn accent(&self, text: impl Display) -> String {
+        self.paint(ACCENT, text.to_string(), false)
+    }
+
+    pub fn warning(&self, text: impl Display) -> String {
+        self.paint(WARNING, text.to_string(), false)
     }
 
     pub fn muted(&self, text: impl Display) -> String {

@@ -1,4 +1,32 @@
+use crate::block::BlockError;
+use std::path::PathBuf;
 use thiserror::Error;
+
+#[derive(Debug, Error)]
+pub enum ExecutorError {
+    #[error("`{path}` has a corrupt kb block")]
+    CorruptBlock {
+        path: PathBuf,
+        #[source]
+        source: BlockError,
+    },
+
+    #[error("`{path}` is not valid UTF-8")]
+    NotUtf8 { path: PathBuf },
+
+    #[error("`{path}` does not end in a file name")]
+    PathHasNoFileName { path: PathBuf },
+
+    #[error("planned file path `{path}` must be relative and stay inside its destination")]
+    UnsafeRelativePath { path: PathBuf },
+
+    #[error("I/O error on `{path}`")]
+    Io {
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+}
 
 #[derive(Debug, Error)]
 pub enum ContextError {
