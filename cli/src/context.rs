@@ -68,8 +68,6 @@ impl Context {
         self.scope_root().join(KIRO_DIR_NAME)
     }
 
-    // Will be used by the Claude adapter (task 06).
-    #[allow(dead_code)]
     pub fn claude_md_path(&self) -> PathBuf {
         match self.scope {
             Scope::Global => self.claude_dir().join(CLAUDE_INSTRUCTIONS_FILE),

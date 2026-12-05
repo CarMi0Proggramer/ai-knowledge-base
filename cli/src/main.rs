@@ -1,18 +1,10 @@
-mod block;
-mod cli;
-mod content;
-mod context;
-mod error;
-mod interactive;
-mod ui;
-
-use crate::cli::{Cli, Command};
-use crate::content::{ContentSource, EmbeddedContent, SkillOrigin};
-use crate::context::{AgentKind, Context};
-use crate::interactive::WizardOutcome;
-use crate::interactive::answers::into_command;
-use crate::ui::Ui;
 use clap::{CommandFactory, Parser};
+use kb::cli::{Cli, Command};
+use kb::content::{ContentSource, EmbeddedContent, SkillOrigin};
+use kb::context::{AgentKind, Context};
+use kb::interactive::answers::into_command;
+use kb::interactive::{self, WizardOutcome};
+use kb::ui::Ui;
 use std::io::IsTerminal;
 use std::process::ExitCode;
 

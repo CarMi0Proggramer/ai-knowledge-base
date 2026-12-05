@@ -1,6 +1,3 @@
-// Not yet wired to any command; removed in Task 05 when the executor uses these functions.
-#![allow(dead_code)]
-
 use thiserror::Error;
 
 const MARKER_START: &str = "<!-- kb:start -->";
