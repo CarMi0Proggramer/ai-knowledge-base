@@ -1,5 +1,6 @@
 mod support;
 
+use kb::context::instruction_path_text;
 use predicates::prelude::*;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -189,7 +190,7 @@ fn installed_block(home: &Path) -> String {
 }
 
 fn absolute_paths_in(block: &str, home: &Path) -> Vec<PathBuf> {
-    let home_prefix = home.display().to_string();
+    let home_prefix = instruction_path_text(home);
     block
         .match_indices(&home_prefix)
         .map(|(start, _)| {

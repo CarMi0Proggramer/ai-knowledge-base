@@ -211,7 +211,7 @@ fn project_scope_writes_references_relative_to_project_dir() {
     ];
     for written_file in written_files {
         let text = fs::read_to_string(&written_file).expect("installed file");
-        let project_prefix = project.path().display().to_string();
+        let project_prefix = instruction_path_text(project.path());
         assert!(
             !text.contains(&project_prefix),
             "{}",
