@@ -7,6 +7,7 @@ The single place for all my agent skills. Each skill is a folder with a `SKILL.m
 ```
 skills/
   kb-code-review/        # mine: review a diff against the KB
+  kb-good-practices/     # mine: index of the KB, ships it in references/
   kb-new-feature/        # mine: execute a task following my workflow
   kb-pattern-advisor/    # mine: decide if a design pattern is worth it
   vendor/                # third-party skills, never edited here
@@ -20,15 +21,18 @@ skills/
 - [MUST] Keep `SKILL.md` under 500 lines. Put detail in supporting files that the skill loads only when needed.
 - [MUST] Third-party skills go in `vendor/<name>/` with a `SOURCE.md` (upstream URL, commit, license, modifications). Do not edit them. Read their scripts before running anything.
 - [SHOULD] Prefix my own skills with `kb-` so they are easy to tell apart from vendor skills.
-- [SHOULD] Skills reference KB files by path relative to `$KB_HOME`. They do not copy KB content, so the KB stays the single source of truth.
+- [SHOULD] Skills reference KB files as `{{KB_REFERENCES}}/<path>`. They do not copy KB content, so the KB stays the single source of truth.
 
-## `KB_HOME`
+## Install
 
-Skills locate this repository through the `KB_HOME` environment variable (the repository root). If it is unset, they ask where it is. The KB documents are in `$KB_HOME/knowledge/`.
+The `kb` CLI (`cli/`) embeds `knowledge/` and these skills and installs them in Claude Code and Kiro CLI:
 
 ```bash
-export KB_HOME="$HOME/path/to/ai-knowledge-base"
+kb install --dry-run   # show what would be written
+kb install             # global scope, every agent
 ```
+
+Skills are installed flat in the agent's `skills/` folder. `knowledge/` is copied to `kb-good-practices/references/`. In my own skills (`kb-*`), every `{{KB_REFERENCES}}` is replaced at install time by the absolute path of that folder. Vendor skills are copied unchanged.
 
 ## Validate
 
@@ -38,5 +42,6 @@ node checks/scripts/validate-skills.mjs
 
 ## Not done yet
 
-- The CLI that loads KB and skills into each agent (`CLAUDE.md`, `.kiro/steering`, `.cursor/rules`, Copilot instructions, Antigravity). Skills are in the Agent Skills format, so they are expected to be portable. Per-agent install paths still have to be verified.
+- Install for agents other than Claude Code and Kiro CLI (`.cursor/rules`, Copilot instructions, Antigravity).
+- Install `knowledge/projects/`. Skills already look for `{{KB_REFERENCES}}/projects/<repository>/` and skip it when it does not exist.
 - Frontmatter (`level`, `load`, `applies-to`) on the KB documents. The CLI needs it to decide what is always loaded and what is on demand.

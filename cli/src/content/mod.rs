@@ -1,0 +1,34 @@
+mod discovery;
+mod embedded;
+mod frontmatter;
+
+pub use embedded::EmbeddedContent;
+pub use frontmatter::parse_frontmatter;
+
+use crate::error::ContentError;
+use std::path::PathBuf;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ContentFile {
+    pub relative_path: PathBuf,
+    pub bytes: Vec<u8>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum SkillOrigin {
+    Own,
+    Vendor,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Skill {
+    pub name: String,
+    pub description: String,
+    pub origin: SkillOrigin,
+    pub files: Vec<ContentFile>,
+}
+
+pub trait ContentSource {
+    fn skills(&self) -> Result<Vec<Skill>, ContentError>;
+    fn knowledge_files(&self) -> Vec<ContentFile>;
+}

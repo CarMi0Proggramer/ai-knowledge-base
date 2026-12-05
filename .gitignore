@@ -2,6 +2,7 @@
 node_modules/
 dist/
 coverage/
+cli/target/
 
 # Obsidian local state (the vault settings are personal, notes are tracked)
 .obsidian/

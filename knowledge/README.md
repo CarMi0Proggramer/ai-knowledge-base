@@ -73,7 +73,7 @@ Not created yet: `development-practices/`, `templates/`. Add them when there is 
 | `git-conventions.md` | Conventional Commits 1.0.0 and my commit conventions | MUST |
 | `function-parameters.md`         | Object parameter from 3 parameters               | SHOULD |
 | `dry.md`                         | Extract repeated logic to helpers                | SHOULD |
-| `input-validation.md`            | Maximum limits on incoming data                  | MUST   |
+| `input-validation.md`            | Allowlist, maximum limits, schema library for incoming data | MUST   |
 | `testing.md`                     | Mandatory tests and validation before completion | MUST   |
 
 ### workflows/

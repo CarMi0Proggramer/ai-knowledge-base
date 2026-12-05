@@ -1,0 +1,49 @@
+name: CLI tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cli/**"
+      - "knowledge/**"
+      - "skills/**"
+      - ".github/workflows/cli-tests.yml"
+  pull_request:
+    paths:
+      - "cli/**"
+      - "knowledge/**"
+      - "skills/**"
+      - ".github/workflows/cli-tests.yml"
+  workflow_dispatch:
+concurrency:
+  group: cli-tests-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: cli
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Update Rust toolchain
+        run: rustup update stable --no-self-update && rustup default stable
+      - name: Show toolchain versions
+        run: rustc --version && cargo --version
+      - name: Check formatting
+        run: cargo fmt --check
+      - name: Lint with clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Run tests
+        run: cargo test

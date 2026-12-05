@@ -93,4 +93,4 @@ parsed: User = parse_json<User>(data)
 return parsed.id
 ```
 
-For untrusted client input, the typed schema is also the validation. See `../standards/input-validation.md`.
+For untrusted input, parse with the schema validation library of the language: the schema is the type and the validation at once. See `../standards/input-validation.md`.
