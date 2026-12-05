@@ -89,6 +89,30 @@ fn install_twice_produces_same_file() {
 }
 
 #[test]
+fn install_twice_with_crlf_claude_md_changes_nothing() {
+    let home = TempDir::new().expect("HOME temporary directory");
+    let claude_md = global_claude_md(home.path());
+    let crlf_content = USER_CONTENT.replace('\n', "\r\n");
+    fs::create_dir_all(claude_md.parent().expect("parent directory")).expect("create .claude");
+    fs::write(&claude_md, &crlf_content).expect("write user CLAUDE.md");
+    install_claude(home.path());
+    let after_first_install = read_text(&claude_md);
+
+    kb_command_with_home(home.path())
+        .args(["install", "--agent", "claude"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("nothing to change"));
+    assert_eq!(read_text(&claude_md), after_first_install);
+
+    kb_command_with_home(home.path())
+        .args(["uninstall", "--agent", "claude"])
+        .assert()
+        .success();
+    assert_eq!(read_text(&claude_md), crlf_content);
+}
+
+#[test]
 fn install_creates_backup_of_existing_claude_md_once() {
     let home = TempDir::new().expect("HOME temporary directory");
     let claude_md = write_user_claude_md(home.path());

@@ -26,9 +26,9 @@ pub fn find_block(text: &str) -> Result<Option<BlockSpan>, BlockError> {
     let mut end_byte: Option<usize> = None;
     let mut offset = 0usize;
 
-    for line in text.lines() {
+    for line in text.split_inclusive('\n') {
         let trimmed = line.trim();
-        let next_offset = offset + line.len() + 1;
+        let next_offset = offset + line.len();
 
         if trimmed == MARKER_START {
             if start_byte.is_some() {
@@ -45,7 +45,7 @@ pub fn find_block(text: &str) -> Result<Option<BlockSpan>, BlockError> {
             if start_byte.is_none() {
                 return Err(BlockError::EndBeforeStart);
             }
-            end_byte = Some(next_offset.min(text.len()));
+            end_byte = Some(next_offset);
         }
 
         offset = next_offset;
@@ -255,5 +255,22 @@ mod tests {
     fn marker_inside_a_line_is_ignored() {
         let text = "some text <!-- kb:start --> more text\n";
         assert_eq!(find_block(text), Ok(None));
+    }
+
+    #[test]
+    fn upsert_twice_with_crlf_block_body_equals_upsert_once() {
+        let original = "# Rules\n";
+        let body = "line one\r\nline two\r\n";
+        let once = upsert_block(original, body).unwrap();
+        let twice = upsert_block(&once, body).unwrap();
+        assert_eq!(twice, once);
+    }
+
+    #[test]
+    fn remove_after_upsert_restores_crlf_text() {
+        let original = "# Rules\r\n\r\nKeep this.\r\n";
+        let with_block = upsert_block(original, "body").unwrap();
+        assert_eq!(upsert_block(&with_block, "body").unwrap(), with_block);
+        assert_eq!(remove_block(&with_block).unwrap(), original);
     }
 }
