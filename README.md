@@ -75,3 +75,7 @@ npm run vendor:update    # update vendored skills to the latest upstream commit
 ## Decision: no frontmatter in `knowledge/`
 
 Documents in `knowledge/` are plain Markdown with no frontmatter and no tool-specific keys (`inclusion` is Kiro's, `trigger` is Antigravity's). The `kb` CLI installs them unchanged and writes each agent's own format around them. Anything that decides how a document is loaded (always, by file pattern, on demand) belongs to the CLI's own configuration, not to the documents. The levels (MUST, SHOULD, MAY, AVOID) stay in the text of each rule.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). If you redistribute this work or a derivative, include the [`NOTICE`](NOTICE) file, which credits the original author. Third-party skills in `skills/vendor/` keep their own licenses.
