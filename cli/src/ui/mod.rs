@@ -1,7 +1,8 @@
+pub mod doctor_view;
 pub mod plan_view;
 pub mod theme;
 
-use self::theme::{ACCENT, ColorDepth, DARK_PURPLE, HIGHLIGHT, PaletteColor, WARNING};
+use self::theme::{ACCENT, ColorDepth, DARK_PURPLE, FAILURE, HIGHLIGHT, PaletteColor, WARNING};
 use std::fmt::Display;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -62,6 +63,10 @@ impl Ui {
 
     pub fn warning(&self, text: impl Display) -> String {
         self.paint(WARNING, text.to_string(), false)
+    }
+
+    pub fn failure(&self, text: impl Display) -> String {
+        self.paint(FAILURE, text.to_string(), false)
     }
 
     pub fn highlight(&self, text: impl Display) -> String {

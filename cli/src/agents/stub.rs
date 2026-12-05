@@ -26,6 +26,12 @@ pub fn render_stub(references_dir: &Path, knowledge: &[ContentFile]) -> String {
         .to_owned()
 }
 
+pub fn unreplaced_placeholder(text: &str) -> Option<&'static str> {
+    [REFERENCES_PLACEHOLDER, TECH_GUIDES_PLACEHOLDER]
+        .into_iter()
+        .find(|placeholder| text.contains(placeholder))
+}
+
 pub fn tech_guide_lines(references_dir: &Path, knowledge: &[ContentFile]) -> Vec<String> {
     let mut guides: Vec<&ContentFile> = knowledge
         .iter()
@@ -82,6 +88,16 @@ mod tests {
             STUB_TEMPLATE
                 .lines()
                 .any(|line| line == TECH_GUIDES_PLACEHOLDER)
+        );
+    }
+
+    #[test]
+    fn rendered_stub_has_no_unreplaced_placeholder() {
+        let stub = render_stub(Path::new("/refs"), &[]);
+        assert_eq!(unreplaced_placeholder(&stub), None);
+        assert_eq!(
+            unreplaced_placeholder(STUB_TEMPLATE),
+            Some(REFERENCES_PLACEHOLDER)
         );
     }
 

@@ -3,6 +3,7 @@ mod embedded;
 mod frontmatter;
 
 pub use embedded::EmbeddedContent;
+pub use frontmatter::parse_frontmatter;
 
 use crate::error::ContentError;
 use std::path::PathBuf;

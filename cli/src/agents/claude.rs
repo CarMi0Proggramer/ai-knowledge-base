@@ -1,16 +1,18 @@
 use super::Agent;
 use super::shared::{
-    SharedInstall, SharedInstallParams, UninstallCleanup, finish_uninstall, plan_skills_and_stub,
-    plan_skills_removal, skills_dir,
+    InstructionsDiagnosis, SharedDiagnoseParams, SharedInstall, SharedInstallParams,
+    UninstallCleanup, expected_stub, finish_diagnosis, finish_uninstall, plan_skills_and_stub,
+    plan_skills_removal, read_if_exists, skills_dir,
 };
-use crate::block;
+use super::stub::unreplaced_placeholder;
+use crate::block::{self, BlockError};
 use crate::content::ContentSource;
 use crate::context::{AgentKind, Context};
+use crate::doctor::{Finding, Findings, OUTDATED_MESSAGE};
 use crate::error::AgentError;
 use crate::executor::backup_path;
 use crate::plan::{Action, Plan};
 use std::fs;
-use std::io;
 use std::path::Path;
 
 pub struct ClaudeAgent;
@@ -57,23 +59,70 @@ impl Agent for ClaudeAgent {
             },
         ))
     }
+
+    fn diagnose(
+        &self,
+        ctx: &Context,
+        content: &dyn ContentSource,
+    ) -> Result<Vec<Finding>, AgentError> {
+        let mut findings = Findings::new(self.kind());
+        let stub = expected_stub(ctx, content, self.kind());
+        let installed = diagnose_claude_md(&ctx.claude_md_path(), &stub, &mut findings)?;
+        finish_diagnosis(SharedDiagnoseParams {
+            ctx,
+            content,
+            agent: self.kind(),
+            instructions: InstructionsDiagnosis {
+                installed,
+                findings,
+            },
+        })
+    }
 }
 
 fn may_hold_kb_block(path: &Path) -> Result<bool, AgentError> {
-    let bytes = match fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(false),
-        Err(source) => {
-            return Err(AgentError::Inspect {
-                path: path.to_owned(),
-                source,
-            });
-        }
+    let Some(bytes) = read_if_exists(path)? else {
+        return Ok(false);
     };
     let Ok(text) = String::from_utf8(bytes) else {
         return Ok(false);
     };
     Ok(!matches!(block::find_block(&text), Ok(None)))
+}
+
+fn diagnose_claude_md(
+    path: &Path,
+    stub: &str,
+    findings: &mut Findings,
+) -> Result<bool, AgentError> {
+    let Some(bytes) = read_if_exists(path)? else {
+        findings.fail(path, "file is missing");
+        return Ok(false);
+    };
+    let Ok(text) = String::from_utf8(bytes) else {
+        findings.fail(path, "not valid UTF-8");
+        return Ok(true);
+    };
+
+    match block::find_block(&text) {
+        Ok(None) => {
+            findings.fail(path, "no kb block");
+            return Ok(false);
+        }
+        Err(BlockError::DuplicateBlock) => findings.fail(path, "more than one kb block"),
+        Err(error) => findings.fail(path, format!("corrupt kb block: {error}")),
+        Ok(Some(span)) => {
+            let installed_block = &text[span.start_byte..span.end_byte];
+            if let Some(placeholder) = unreplaced_placeholder(installed_block) {
+                findings.fail(path, format!("unreplaced {placeholder} in the kb block"));
+            } else if installed_block.trim_end() != block::render_block(stub).trim_end() {
+                findings.warn(path, OUTDATED_MESSAGE);
+            } else {
+                findings.ok(path, "kb block present");
+            }
+        }
+    }
+    Ok(true)
 }
 
 #[cfg(test)]

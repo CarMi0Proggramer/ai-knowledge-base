@@ -1,7 +1,7 @@
 mod support;
 
 use predicates::prelude::*;
-use support::{kb_command, kb_command_with_home};
+use support::kb_command_with_home;
 
 const ESCAPE_CHARACTER: &str = "\u{1b}";
 
@@ -54,15 +54,4 @@ fn flags_still_work_exactly_as_before() {
         .stdout(predicate::str::contains(kiro_line))
         .stdout(predicate::str::is_match(r"(?m)^skill: kb-[a-z-]+ \((own|vendor)\)$").unwrap())
         .stdout(predicate::str::is_match(r"(?m)^knowledge files: \d+$").unwrap());
-}
-
-#[test]
-fn commands_without_implementation_keep_their_plain_message() {
-    kb_command()
-        .arg("doctor")
-        .env("HOME", "/nonexistent-home-for-test")
-        .env("USERPROFILE", "/nonexistent-home-for-test")
-        .assert()
-        .success()
-        .stdout(predicate::eq("doctor: not implemented\n"));
 }

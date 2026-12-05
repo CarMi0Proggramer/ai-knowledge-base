@@ -64,6 +64,13 @@ pub const WARNING: PaletteColor = PaletteColor {
     ansi256: 214,
 };
 
+pub const FAILURE: PaletteColor = PaletteColor {
+    red: 0xEF,
+    green: 0x44,
+    blue: 0x44,
+    ansi256: 203,
+};
+
 const RADIO_ACTIVE: Emoji = Emoji("●", ">");
 const RADIO_INACTIVE: Emoji = Emoji("○", " ");
 const CHECKBOX_SELECTED: Emoji = Emoji("◼", "[+]");

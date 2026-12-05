@@ -62,7 +62,7 @@ pub fn find_block(text: &str) -> Result<Option<BlockSpan>, BlockError> {
     }
 }
 
-fn render_block(block_body: &str) -> String {
+pub fn render_block(block_body: &str) -> String {
     format!("{MARKER_START}\n{block_body}\n{MARKER_END}\n")
 }
 

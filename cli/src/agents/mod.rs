@@ -9,6 +9,7 @@ pub use kiro::KiroAgent;
 use crate::cli::AgentArg;
 use crate::content::ContentSource;
 use crate::context::{AgentKind, Context};
+use crate::doctor::Finding;
 use crate::error::AgentError;
 use crate::plan::Plan;
 
@@ -16,6 +17,11 @@ pub trait Agent {
     fn kind(&self) -> AgentKind;
     fn plan_install(&self, ctx: &Context, content: &dyn ContentSource) -> Result<Plan, AgentError>;
     fn plan_uninstall(&self, ctx: &Context) -> Result<Plan, AgentError>;
+    fn diagnose(
+        &self,
+        ctx: &Context,
+        content: &dyn ContentSource,
+    ) -> Result<Vec<Finding>, AgentError>;
 }
 
 pub fn agents_for(selection: AgentArg) -> Vec<Box<dyn Agent>> {

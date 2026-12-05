@@ -1,14 +1,16 @@
 use clap::{CommandFactory, Parser};
 use kb::agents::{Agent, agents_for};
-use kb::cli::{Cli, Command, MutatingArgs};
+use kb::cli::{Cli, Command, CommonArgs, MutatingArgs};
 use kb::content::{ContentSource, EmbeddedContent, SkillOrigin};
 use kb::context::{AgentKind, Context};
+use kb::doctor;
 use kb::error::AgentError;
 use kb::executor;
 use kb::interactive::answers::into_command;
 use kb::interactive::{self, WizardOutcome};
 use kb::plan::Plan;
 use kb::ui::Ui;
+use kb::ui::doctor_view::render_report;
 use std::io::IsTerminal;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -33,13 +35,23 @@ struct AgentPlan {
     plan: Plan,
 }
 
-fn main() -> anyhow::Result<ExitCode> {
+fn main() -> ExitCode {
     let cli = Cli::parse();
     let ui = Ui::detect();
 
+    match run(cli, &ui) {
+        Ok(exit_code) => exit_code,
+        Err(error) => {
+            ui.print_error(format!("error: {error:#}"));
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run(cli: Cli, ui: &Ui) -> anyhow::Result<ExitCode> {
     match cli.command {
-        Some(command) => run_command(&command, &ui).map(|()| ExitCode::SUCCESS),
-        None if stdin_and_stdout_are_terminals() => run_wizard(&ui),
+        Some(command) => run_command(&command, ui),
+        None if stdin_and_stdout_are_terminals() => run_wizard(ui),
         None => {
             ui.print_error(Cli::command().render_help());
             Ok(ExitCode::from(USAGE_ERROR_CODE))
@@ -55,14 +67,14 @@ fn run_wizard(ui: &Ui) -> anyhow::Result<ExitCode> {
     match interactive::run_wizard(ui)? {
         WizardOutcome::Cancelled => Ok(ExitCode::FAILURE),
         WizardOutcome::Completed(answers) => {
-            run_command(&into_command(answers), ui)?;
+            let exit_code = run_command(&into_command(answers), ui)?;
             interactive::finish()?;
-            Ok(ExitCode::SUCCESS)
+            Ok(exit_code)
         }
     }
 }
 
-fn run_command(command: &Command, ui: &Ui) -> anyhow::Result<()> {
+fn run_command(command: &Command, ui: &Ui) -> anyhow::Result<ExitCode> {
     let common = command.common_args();
     let context = Context::from_env(common.env_overrides())?;
 
@@ -79,24 +91,31 @@ fn run_command(command: &Command, ui: &Ui) -> anyhow::Result<()> {
             ui,
         }
         .execute(Operation::Uninstall),
-        command => {
-            ui.print(ui.muted(format!("{}: not implemented", command.name())));
-            Ok(())
-        }
+        Command::Doctor(args) => run_doctor(args, &context, ui),
     }
 }
 
+fn run_doctor(args: &CommonArgs, context: &Context, ui: &Ui) -> anyhow::Result<ExitCode> {
+    let mut findings = Vec::new();
+    for agent in agents_for(args.agent) {
+        findings.extend(agent.diagnose(context, &EmbeddedContent)?);
+    }
+    ui.print(render_report(ui, &findings));
+    Ok(doctor::exit_code(&findings))
+}
+
 impl MutatingRun<'_> {
-    fn execute(&self, operation: Operation) -> anyhow::Result<()> {
+    fn execute(&self, operation: Operation) -> anyhow::Result<ExitCode> {
         let plans = self.plan_per_agent(operation)?;
         if !self.args.dry_run {
-            return self.apply(&plans);
+            self.apply(&plans)?;
+            return Ok(ExitCode::SUCCESS);
         }
         if operation == Operation::Install {
             print_embedded_content(&EmbeddedContent, self.ui)?;
         }
         self.preview(&plans);
-        Ok(())
+        Ok(ExitCode::SUCCESS)
     }
 
     fn plan_per_agent(&self, operation: Operation) -> anyhow::Result<Vec<AgentPlan>> {

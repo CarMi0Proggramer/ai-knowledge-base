@@ -1,10 +1,12 @@
 mod destination;
+mod diagnosis;
 mod removal;
 
 use crate::content::{ContentFile, Skill, SkillOrigin};
 use crate::error::SkillsError;
 use crate::plan::{Action, Plan, PlannedFile};
 use destination::{DestinationState, inspect_destination};
+pub use diagnosis::{SkillDiagnoseParams, diagnose_skills};
 pub use removal::plan_skills_uninstall;
 use std::path::{Path, PathBuf};
 use std::string::FromUtf8Error;

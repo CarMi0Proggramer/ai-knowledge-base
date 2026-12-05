@@ -3,6 +3,7 @@ pub mod block;
 pub mod cli;
 pub mod content;
 pub mod context;
+pub mod doctor;
 pub mod error;
 pub mod executor;
 pub mod interactive;

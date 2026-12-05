@@ -1,10 +1,13 @@
 use super::Agent;
 use super::shared::{
-    SharedInstall, SharedInstallParams, UninstallCleanup, finish_uninstall, plan_skills_and_stub,
-    plan_skills_removal, skills_dir,
+    InstructionsDiagnosis, SharedDiagnoseParams, SharedInstall, SharedInstallParams,
+    UninstallCleanup, expected_stub, finish_diagnosis, finish_uninstall, plan_skills_and_stub,
+    plan_skills_removal, read_if_exists, skills_dir,
 };
+use super::stub::unreplaced_placeholder;
 use crate::content::ContentSource;
 use crate::context::{AgentKind, Context};
+use crate::doctor::{Finding, Findings, OUTDATED_MESSAGE};
 use crate::error::AgentError;
 use crate::plan::{Action, Plan};
 use std::fs;
@@ -90,6 +93,59 @@ impl Agent for KiroAgent {
             },
         ))
     }
+
+    fn diagnose(
+        &self,
+        ctx: &Context,
+        content: &dyn ContentSource,
+    ) -> Result<Vec<Finding>, AgentError> {
+        let mut findings = Findings::new(self.kind());
+        let expected = steering_contents(&expected_stub(ctx, content, self.kind()));
+        let installed = diagnose_steering(&Self::steering_path(ctx), &expected, &mut findings)?;
+        finish_diagnosis(SharedDiagnoseParams {
+            ctx,
+            content,
+            agent: self.kind(),
+            instructions: InstructionsDiagnosis {
+                installed,
+                findings,
+            },
+        })
+    }
+}
+
+fn diagnose_steering(
+    path: &Path,
+    expected: &str,
+    findings: &mut Findings,
+) -> Result<bool, AgentError> {
+    let Some(bytes) = read_if_exists(path)? else {
+        findings.fail(path, "file is missing");
+        return Ok(false);
+    };
+    let text = String::from_utf8_lossy(&bytes);
+    let problems_before = findings.problem_count();
+
+    if !text.starts_with(STEERING_FRONTMATTER) {
+        findings.fail(
+            path,
+            "does not start with the `inclusion: always` frontmatter",
+        );
+    }
+    if !text.lines().any(|line| line == MANAGED_MARKER_LINE) {
+        findings.fail(path, format!("missing the {MANAGED_MARKER_LINE} line"));
+    }
+    if let Some(placeholder) = unreplaced_placeholder(&text) {
+        findings.fail(path, format!("unreplaced {placeholder}"));
+    }
+    if findings.problem_count() == problems_before {
+        if text == expected {
+            findings.ok(path, "steering file present");
+        } else {
+            findings.warn(path, OUTDATED_MESSAGE);
+        }
+    }
+    Ok(true)
 }
 
 fn steering_contents(stub: &str) -> String {
