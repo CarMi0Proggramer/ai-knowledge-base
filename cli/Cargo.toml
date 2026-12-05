@@ -1,6 +1,6 @@
 [package]
 name = "kb"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 description = "Install the knowledge base into Claude Code and Kiro CLI"
 license = "Apache-2.0"
