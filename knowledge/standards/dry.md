@@ -7,28 +7,30 @@ Examples use pseudocode (see `../README.md`).
 **Not allowed**
 
 ```
-// file_one
-function is_record(value)
-  return value is not null and type_of(value) == "object"
+// invoice_view
+function format_total(amount_in_cents: integer): string
+  return "$" + format_number(amount_in_cents / 100, decimals: 2)
 
-// file_two
-function is_record(value)
-  return value is not null and type_of(value) == "object"
+// cart_view
+function format_price(amount_in_cents: integer): string
+  return "$" + format_number(amount_in_cents / 100, decimals: 2)
 ```
 
 **Preferred**
 
 ```
-// helpers
-function is_record(value)
-  return value is not null and type_of(value) == "object"
+// money_format
+function format_currency(amount_in_cents: integer): string
+  return "$" + format_number(amount_in_cents / 100, decimals: 2)
 
-// file_one
-import { is_record } from "helpers"
+// invoice_view
+import { format_currency } from "money_format"
 
-// file_two
-import { is_record } from "helpers"
+// cart_view
+import { format_currency } from "money_format"
 ```
+
+DRY does not justify helpers that inspect untrusted data (`is_record`, `read_string`). Validate that data with a schema library instead (`input-validation.md`).
 
 ## Where the helper lives
 
