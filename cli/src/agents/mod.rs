@@ -1,5 +1,6 @@
 mod claude;
 mod kiro;
+pub mod stub;
 
 pub use claude::ClaudeAgent;
 pub use kiro::KiroAgent;

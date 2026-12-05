@@ -181,3 +181,49 @@ fn real_install_of_all_agents_reports_kiro_note() {
     assert!(global_claude_md(home.path()).exists());
     assert!(!home.path().join(".kiro").exists());
 }
+
+fn installed_block(home: &Path) -> String {
+    let text = read_text(&global_claude_md(home));
+    let start = text.find(BLOCK_START_LINE).expect("block start marker");
+    let end = text.find(BLOCK_END_LINE).expect("block end marker");
+    text[start..end].to_owned()
+}
+
+fn absolute_paths_in(block: &str, home: &Path) -> Vec<PathBuf> {
+    let home_prefix = home.display().to_string();
+    block
+        .match_indices(&home_prefix)
+        .map(|(start, _)| {
+            let rest = &block[start..];
+            let end = rest
+                .find(|character: char| {
+                    character == '`' || character == ',' || character.is_whitespace()
+                })
+                .unwrap_or(rest.len());
+            PathBuf::from(&rest[..end])
+        })
+        .collect()
+}
+
+#[test]
+fn installed_stub_has_no_placeholders() {
+    let home = TempDir::new().expect("HOME temporary directory");
+    install_claude(home.path());
+
+    assert!(!installed_block(home.path()).contains("{{"));
+}
+
+#[test]
+fn every_path_in_installed_stub_exists() {
+    let home = TempDir::new().expect("HOME temporary directory");
+    install_claude(home.path());
+
+    let paths = absolute_paths_in(&installed_block(home.path()), home.path());
+    assert!(
+        paths.len() > 5,
+        "expected the table and guide paths, got {paths:?}"
+    );
+    for path in paths {
+        assert!(path.is_file(), "missing {}", path.display());
+    }
+}

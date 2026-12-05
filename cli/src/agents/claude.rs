@@ -1,10 +1,12 @@
 use super::Agent;
+use super::stub::render_stub;
 use crate::content::ContentSource;
 use crate::context::{AgentKind, Context};
 use crate::error::AgentError;
 use crate::plan::{Action, Plan};
+use crate::skills::{SkillInstallParams, plan_skills_install, references_dir};
 
-const STUB: &str = include_str!("../../assets/stub.md");
+const SKILLS_DIR_NAME: &str = "skills";
 
 pub struct ClaudeAgent;
 
@@ -13,15 +15,20 @@ impl Agent for ClaudeAgent {
         AgentKind::Claude
     }
 
-    fn plan_install(
-        &self,
-        ctx: &Context,
-        _content: &dyn ContentSource,
-    ) -> Result<Plan, AgentError> {
-        let mut plan = Plan::new();
+    fn plan_install(&self, ctx: &Context, content: &dyn ContentSource) -> Result<Plan, AgentError> {
+        let skills_dir = ctx.claude_dir().join(SKILLS_DIR_NAME);
+        let written_references_dir = ctx.path_for_instructions(&references_dir(&skills_dir));
+        let knowledge = content.knowledge_files();
+
+        let mut plan = plan_skills_install(SkillInstallParams {
+            skills_dir: &skills_dir,
+            written_references_dir: &written_references_dir,
+            skills: &content.skills()?,
+            knowledge: &knowledge,
+        })?;
         plan.push(Action::UpsertBlock {
             path: ctx.claude_md_path(),
-            body: STUB.trim_end().to_owned(),
+            body: render_stub(&written_references_dir, &knowledge),
         });
         Ok(plan)
     }
@@ -41,37 +48,50 @@ mod tests {
     use crate::context::{ContextParams, Scope};
     use std::path::PathBuf;
 
-    const MAX_STUB_LINES: usize = 200;
-
     fn global_context() -> Context {
         Context::new(ContextParams {
-            home: PathBuf::from("/home/demo"),
+            home: PathBuf::from("/nonexistent-kb-test-home"),
             project_dir: PathBuf::from("/work/project"),
             scope: Scope::Global,
         })
     }
 
     #[test]
-    fn stub_is_under_200_lines_and_has_no_markers() {
-        assert!(STUB.lines().count() < MAX_STUB_LINES);
-        assert!(!STUB.contains("kb:start"));
-        assert!(!STUB.contains("kb:end"));
-    }
-
-    #[test]
-    fn plan_install_upserts_stub_into_claude_md() {
+    fn plan_install_ends_with_rendered_stub_in_claude_md() {
         let context = global_context();
         let plan = ClaudeAgent
             .plan_install(&context, &EmbeddedContent)
             .expect("claude install plan");
 
-        assert_eq!(
-            plan.actions(),
-            [Action::UpsertBlock {
-                path: context.claude_md_path(),
-                body: STUB.trim_end().to_owned(),
-            }]
+        let skills_dir = context.claude_dir().join(SKILLS_DIR_NAME);
+        let expected_body = render_stub(
+            &references_dir(&skills_dir),
+            &EmbeddedContent.knowledge_files(),
         );
+        assert_eq!(
+            plan.actions().last(),
+            Some(&Action::UpsertBlock {
+                path: context.claude_md_path(),
+                body: expected_body,
+            })
+        );
+    }
+
+    #[test]
+    fn plan_install_copies_every_skill_into_claude_skills_dir() {
+        let context = global_context();
+        let plan = ClaudeAgent
+            .plan_install(&context, &EmbeddedContent)
+            .expect("claude install plan");
+
+        let skill_count = EmbeddedContent.skills().expect("skills").len();
+        let skills_dir = context.claude_dir().join(SKILLS_DIR_NAME);
+        let copies: Vec<&Action> = plan
+            .actions()
+            .iter()
+            .filter(|action| matches!(action, Action::CopyDir { to, .. } if to.starts_with(&skills_dir)))
+            .collect();
+        assert_eq!(copies.len(), skill_count);
     }
 
     #[test]

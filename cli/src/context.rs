@@ -1,5 +1,5 @@
 use crate::error::ContextError;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub const HOME_VARIABLE: &str = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
 const CLAUDE_DIR_NAME: &str = ".claude";
@@ -91,6 +91,16 @@ impl Context {
         }
     }
 
+    pub fn path_for_instructions(&self, path: &Path) -> PathBuf {
+        match self.scope {
+            Scope::Global => path.to_owned(),
+            Scope::Project => path
+                .strip_prefix(&self.project_dir)
+                .unwrap_or(path)
+                .to_owned(),
+        }
+    }
+
     fn scope_root(&self) -> &PathBuf {
         match self.scope {
             Scope::Global => &self.home,
@@ -172,6 +182,23 @@ mod tests {
         assert_eq!(
             context_for(Scope::Project).claude_md_path(),
             PathBuf::from("/work/project").join("CLAUDE.md")
+        );
+    }
+
+    #[test]
+    fn path_for_instructions_global_stays_absolute() {
+        let context = context_for(Scope::Global);
+        let references = context.claude_dir().join("skills");
+        assert_eq!(context.path_for_instructions(&references), references);
+    }
+
+    #[test]
+    fn path_for_instructions_project_is_relative_to_project_dir() {
+        let context = context_for(Scope::Project);
+        let references = context.claude_dir().join("skills");
+        assert_eq!(
+            context.path_for_instructions(&references),
+            PathBuf::from(".claude").join("skills")
         );
     }
 }

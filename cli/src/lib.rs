@@ -7,4 +7,5 @@ pub mod error;
 pub mod executor;
 pub mod interactive;
 pub mod plan;
+pub mod skills;
 pub mod ui;

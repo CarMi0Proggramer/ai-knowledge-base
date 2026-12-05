@@ -71,11 +71,33 @@ pub enum ContentError {
     DuplicateSkillName { name: String },
 }
 
-#[derive(Debug, PartialEq, Eq, Error)]
+#[derive(Debug, Error)]
+pub enum SkillsError {
+    #[error("skill `{skill}`: `{file}` is not valid UTF-8")]
+    SkillFileNotUtf8 { skill: String, file: PathBuf },
+
+    #[error("the index skill `{name}` is missing from the content")]
+    MissingIndexSkill { name: &'static str },
+
+    #[error("could not inspect `{path}`")]
+    Inspect {
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+}
+
+#[derive(Debug, Error)]
 pub enum AgentError {
     #[error("{agent}: {operation} is not implemented yet")]
     NotImplemented {
         agent: &'static str,
         operation: &'static str,
     },
+
+    #[error(transparent)]
+    Content(#[from] ContentError),
+
+    #[error(transparent)]
+    Skills(#[from] SkillsError),
 }
