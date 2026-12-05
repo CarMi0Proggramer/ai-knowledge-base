@@ -1,12 +1,9 @@
 use super::Agent;
-use super::stub::render_stub;
+use super::shared::{SharedInstall, SharedInstallParams, plan_skills_and_stub};
 use crate::content::ContentSource;
 use crate::context::{AgentKind, Context};
 use crate::error::AgentError;
 use crate::plan::{Action, Plan};
-use crate::skills::{SkillInstallParams, plan_skills_install, references_dir};
-
-const SKILLS_DIR_NAME: &str = "skills";
 
 pub struct ClaudeAgent;
 
@@ -16,19 +13,17 @@ impl Agent for ClaudeAgent {
     }
 
     fn plan_install(&self, ctx: &Context, content: &dyn ContentSource) -> Result<Plan, AgentError> {
-        let skills_dir = ctx.claude_dir().join(SKILLS_DIR_NAME);
-        let written_references_dir = ctx.path_for_instructions(&references_dir(&skills_dir));
-        let knowledge = content.knowledge_files();
-
-        let mut plan = plan_skills_install(SkillInstallParams {
-            skills_dir: &skills_dir,
-            written_references_dir: &written_references_dir,
-            skills: &content.skills()?,
-            knowledge: &knowledge,
+        let SharedInstall {
+            skills_plan: mut plan,
+            stub,
+        } = plan_skills_and_stub(SharedInstallParams {
+            ctx,
+            content,
+            agent: self.kind(),
         })?;
         plan.push(Action::UpsertBlock {
             path: ctx.claude_md_path(),
-            body: render_stub(&written_references_dir, &knowledge),
+            body: stub,
         });
         Ok(plan)
     }
@@ -44,8 +39,10 @@ impl Agent for ClaudeAgent {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::agents::stub::render_stub;
     use crate::content::EmbeddedContent;
     use crate::context::{ContextParams, Scope};
+    use crate::skills::references_dir;
     use std::path::PathBuf;
 
     fn global_context() -> Context {
@@ -63,7 +60,7 @@ mod tests {
             .plan_install(&context, &EmbeddedContent)
             .expect("claude install plan");
 
-        let skills_dir = context.claude_dir().join(SKILLS_DIR_NAME);
+        let skills_dir = context.claude_dir().join("skills");
         let expected_body = render_stub(
             &references_dir(&skills_dir),
             &EmbeddedContent.knowledge_files(),
@@ -85,7 +82,7 @@ mod tests {
             .expect("claude install plan");
 
         let skill_count = EmbeddedContent.skills().expect("skills").len();
-        let skills_dir = context.claude_dir().join(SKILLS_DIR_NAME);
+        let skills_dir = context.claude_dir().join("skills");
         let copies: Vec<&Action> = plan
             .actions()
             .iter()

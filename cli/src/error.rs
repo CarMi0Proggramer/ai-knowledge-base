@@ -95,6 +95,13 @@ pub enum AgentError {
         operation: &'static str,
     },
 
+    #[error("could not inspect `{path}`")]
+    Inspect {
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+
     #[error(transparent)]
     Content(#[from] ContentError),
 

@@ -157,31 +157,6 @@ fn stub_block_contains_both_markers_on_own_lines() {
     );
 }
 
-#[test]
-fn kiro_install_is_reported_as_not_implemented() {
-    let home = TempDir::new().expect("HOME temporary directory");
-
-    kb_command_with_home(home.path())
-        .args(["install", "--agent", "kiro", "--dry-run"])
-        .assert()
-        .success()
-        .stdout(predicate::str::contains("note: kiro: not implemented"));
-}
-
-#[test]
-fn real_install_of_all_agents_reports_kiro_note() {
-    let home = TempDir::new().expect("HOME temporary directory");
-
-    kb_command_with_home(home.path())
-        .arg("install")
-        .assert()
-        .success()
-        .stdout(predicate::str::contains("note: kiro: not implemented"));
-
-    assert!(global_claude_md(home.path()).exists());
-    assert!(!home.path().join(".kiro").exists());
-}
-
 fn installed_block(home: &Path) -> String {
     let text = read_text(&global_claude_md(home));
     let start = text.find(BLOCK_START_LINE).expect("block start marker");

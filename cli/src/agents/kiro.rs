@@ -1,23 +1,65 @@
 use super::Agent;
+use super::shared::{SharedInstall, SharedInstallParams, plan_skills_and_stub};
 use crate::content::ContentSource;
 use crate::context::{AgentKind, Context};
 use crate::error::AgentError;
-use crate::plan::Plan;
+use crate::plan::{Action, Plan};
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+
+const STEERING_DIR_NAME: &str = "steering";
+const STEERING_FILE_NAME: &str = "kb.md";
+const STEERING_FRONTMATTER: &str = "---\ninclusion: always\n---\n";
+const MANAGED_MARKER_LINE: &str = "<!-- kb:managed -->";
+const CUSTOM_AGENTS_NOTE: &str = "Kiro custom agents do not load steering or skills on their own: \
+add `file://.kiro/steering/**/*.md` and `skill://.kiro/skills/**/SKILL.md` to their `resources`. \
+The default agent needs nothing.";
+
+#[derive(Debug, PartialEq, Eq)]
+enum SteeringState {
+    Missing,
+    Managed,
+    Foreign,
+}
 
 pub struct KiroAgent;
+
+impl KiroAgent {
+    fn steering_path(ctx: &Context) -> PathBuf {
+        ctx.kiro_dir()
+            .join(STEERING_DIR_NAME)
+            .join(STEERING_FILE_NAME)
+    }
+}
 
 impl Agent for KiroAgent {
     fn kind(&self) -> AgentKind {
         AgentKind::Kiro
     }
 
-    fn plan_install(
-        &self,
-        _ctx: &Context,
-        _content: &dyn ContentSource,
-    ) -> Result<Plan, AgentError> {
-        let mut plan = Plan::new();
-        plan.note(format!("{}: not implemented", self.kind().name()));
+    fn plan_install(&self, ctx: &Context, content: &dyn ContentSource) -> Result<Plan, AgentError> {
+        let SharedInstall {
+            skills_plan: mut plan,
+            stub,
+        } = plan_skills_and_stub(SharedInstallParams {
+            ctx,
+            content,
+            agent: self.kind(),
+        })?;
+
+        let steering_path = Self::steering_path(ctx);
+        match inspect_steering(&steering_path)? {
+            SteeringState::Missing | SteeringState::Managed => plan.push(Action::WriteFile {
+                contents: steering_contents(&stub).into_bytes(),
+                path: steering_path,
+            }),
+            SteeringState::Foreign => plan.note(format!(
+                "skipped {}: it exists and was not created by kb",
+                steering_path.display()
+            )),
+        }
+        plan.note(CUSTOM_AGENTS_NOTE);
         Ok(plan)
     }
 
@@ -26,5 +68,99 @@ impl Agent for KiroAgent {
             agent: self.kind().name(),
             operation: "uninstall",
         })
+    }
+}
+
+fn steering_contents(stub: &str) -> String {
+    format!("{STEERING_FRONTMATTER}{MANAGED_MARKER_LINE}\n\n{stub}\n")
+}
+
+fn inspect_steering(path: &Path) -> Result<SteeringState, AgentError> {
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            return Ok(SteeringState::Missing);
+        }
+        Err(source) => {
+            return Err(AgentError::Inspect {
+                path: path.to_owned(),
+                source,
+            });
+        }
+    };
+
+    let has_marker = String::from_utf8_lossy(&bytes)
+        .lines()
+        .any(|line| line == MANAGED_MARKER_LINE);
+    Ok(if has_marker {
+        SteeringState::Managed
+    } else {
+        SteeringState::Foreign
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::TempDir;
+
+    #[test]
+    fn steering_contents_start_with_frontmatter_then_marker() {
+        let contents = steering_contents("# Stub");
+        assert_eq!(
+            contents,
+            "---\ninclusion: always\n---\n<!-- kb:managed -->\n\n# Stub\n"
+        );
+    }
+
+    #[test]
+    fn missing_steering_file_is_missing() {
+        let directory = TempDir::new().expect("temporary directory");
+        let state = inspect_steering(&directory.path().join(STEERING_FILE_NAME));
+        assert_eq!(state.expect("inspect"), SteeringState::Missing);
+    }
+
+    #[test]
+    fn steering_file_with_marker_line_is_managed() {
+        let directory = TempDir::new().expect("temporary directory");
+        let path = directory.path().join(STEERING_FILE_NAME);
+        fs::write(&path, steering_contents("# Old stub")).expect("write steering");
+        assert_eq!(
+            inspect_steering(&path).expect("inspect"),
+            SteeringState::Managed
+        );
+    }
+
+    #[test]
+    fn marker_inside_a_line_does_not_make_it_managed() {
+        let directory = TempDir::new().expect("temporary directory");
+        let path = directory.path().join(STEERING_FILE_NAME);
+        fs::write(&path, format!("text {MANAGED_MARKER_LINE}\n")).expect("write steering");
+        assert_eq!(
+            inspect_steering(&path).expect("inspect"),
+            SteeringState::Foreign
+        );
+    }
+
+    #[test]
+    fn non_utf8_steering_file_is_foreign() {
+        let directory = TempDir::new().expect("temporary directory");
+        let path = directory.path().join(STEERING_FILE_NAME);
+        fs::write(&path, [0xff, 0xfe, 0x00]).expect("write steering");
+        assert_eq!(
+            inspect_steering(&path).expect("inspect"),
+            SteeringState::Foreign
+        );
+    }
+
+    #[test]
+    fn plan_uninstall_is_not_implemented_yet() {
+        let context = Context::new(crate::context::ContextParams {
+            home: PathBuf::from("/nonexistent-kb-test-home"),
+            project_dir: PathBuf::from("/work/project"),
+            scope: crate::context::Scope::Global,
+        });
+        let result = KiroAgent.plan_uninstall(&context);
+        assert!(matches!(result, Err(AgentError::NotImplemented { .. })));
     }
 }
