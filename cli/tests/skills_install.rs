@@ -1,5 +1,6 @@
 mod support;
 
+use kb::context::instruction_path_text;
 use predicates::prelude::*;
 use std::collections::BTreeMap;
 use std::fs;
@@ -176,7 +177,7 @@ fn placeholder_is_replaced_with_absolute_references_path() {
 
     let index_text = fs::read_to_string(skills_dir(home.path()).join(INDEX_SKILL).join("SKILL.md"))
         .expect("installed index skill");
-    let references = references_dir(home.path()).display().to_string();
+    let references = instruction_path_text(&references_dir(home.path()));
     assert!(index_text.contains(&format!("{references}/standards/testing.md")));
 }
 

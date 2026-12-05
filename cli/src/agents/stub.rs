@@ -1,4 +1,5 @@
 use crate::content::ContentFile;
+use crate::context::instruction_path_text;
 use crate::skills::REFERENCES_PLACEHOLDER;
 use std::path::Path;
 
@@ -20,7 +21,7 @@ pub fn render_stub(references_dir: &Path, knowledge: &[ContentFile]) -> String {
         .replace(TECH_GUIDES_PLACEHOLDER, &guides)
         .replace(
             REFERENCES_PLACEHOLDER,
-            &references_dir.display().to_string(),
+            &instruction_path_text(references_dir),
         )
         .trim_end()
         .to_owned()
@@ -45,7 +46,7 @@ pub fn tech_guide_lines(references_dir: &Path, knowledge: &[ContentFile]) -> Vec
             format!(
                 "- {}: {}",
                 guide_title(guide),
-                references_dir.join(&guide.relative_path).display()
+                instruction_path_text(&references_dir.join(&guide.relative_path))
             )
         })
         .collect()

@@ -1,5 +1,6 @@
 use kb::agents::stub::render_stub;
 use kb::content::ContentFile;
+use kb::context::instruction_path_text;
 use std::path::{Path, PathBuf};
 
 const REFERENCES_DIR: &str = "/home/demo/.claude/skills/kb-good-practices/references";
@@ -12,10 +13,7 @@ fn knowledge_file(relative_path: &str, text: &str) -> ContentFile {
 }
 
 fn reference(relative_path: &str) -> String {
-    Path::new(REFERENCES_DIR)
-        .join(relative_path)
-        .display()
-        .to_string()
+    instruction_path_text(&Path::new(REFERENCES_DIR).join(relative_path))
 }
 
 fn render(knowledge: &[ContentFile]) -> String {

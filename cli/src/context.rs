@@ -116,6 +116,15 @@ impl Context {
     }
 }
 
+pub fn instruction_path_text(path: &Path) -> String {
+    let text = path.display().to_string();
+    if cfg!(windows) {
+        text.replace('\\', "/")
+    } else {
+        text
+    }
+}
+
 fn read_home() -> Result<PathBuf, ContextError> {
     let home = std::env::var_os(HOME_VARIABLE).ok_or(ContextError::HomeNotSet {
         variable: HOME_VARIABLE,
@@ -207,5 +216,25 @@ mod tests {
             context.path_for_instructions(&references),
             PathBuf::from(".claude").join("skills")
         );
+    }
+
+    #[test]
+    fn instruction_path_text_joins_components_with_forward_slashes() {
+        let path = PathBuf::from(".claude").join("skills").join("kb-a");
+        assert_eq!(instruction_path_text(&path), ".claude/skills/kb-a");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn instruction_path_text_converts_windows_separators() {
+        let path = Path::new(r"C:\Users\demo\.claude\skills");
+        assert_eq!(instruction_path_text(path), "C:/Users/demo/.claude/skills");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn instruction_path_text_keeps_backslash_in_unix_file_names() {
+        let path = Path::new(r"/home/demo/odd\name");
+        assert_eq!(instruction_path_text(path), r"/home/demo/odd\name");
     }
 }

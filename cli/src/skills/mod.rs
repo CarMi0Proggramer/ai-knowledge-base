@@ -3,6 +3,7 @@ mod diagnosis;
 mod removal;
 
 use crate::content::{ContentFile, Skill, SkillOrigin};
+use crate::context::instruction_path_text;
 use crate::error::SkillsError;
 use crate::plan::{Action, Plan, PlannedFile};
 use destination::{DestinationState, inspect_destination};
@@ -82,7 +83,7 @@ fn replace_references_placeholder(
     references_dir: &Path,
 ) -> Result<Vec<u8>, FromUtf8Error> {
     let text = String::from_utf8(file.bytes.clone())?;
-    let references = references_dir.display().to_string();
+    let references = instruction_path_text(references_dir);
     Ok(text
         .replace(REFERENCES_PLACEHOLDER, &references)
         .into_bytes())
