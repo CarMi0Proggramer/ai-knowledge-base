@@ -18,6 +18,15 @@ pub enum AgentKind {
     Kiro,
 }
 
+impl AgentKind {
+    pub fn name(self) -> &'static str {
+        match self {
+            AgentKind::Claude => "claude",
+            AgentKind::Kiro => "kiro",
+        }
+    }
+}
+
 pub struct ContextParams {
     pub home: PathBuf,
     pub project_dir: PathBuf,

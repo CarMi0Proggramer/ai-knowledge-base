@@ -13,12 +13,14 @@ pub fn plan_lines(ui: &Ui, plan: &Plan) -> Vec<String> {
             ui.muted(action.target().display())
         )
     });
-    let note_lines = plan
-        .notes()
-        .iter()
-        .map(|note| ui.warning(format!("{NOTE_PREFIX}{note}")));
+    action_lines.chain(note_lines(ui, plan)).collect()
+}
 
-    action_lines.chain(note_lines).collect()
+pub fn note_lines(ui: &Ui, plan: &Plan) -> Vec<String> {
+    plan.notes()
+        .iter()
+        .map(|note| ui.warning(format!("{NOTE_PREFIX}{note}")))
+        .collect()
 }
 
 pub fn report_lines(ui: &Ui, report: &ApplyReport) -> Vec<String> {
@@ -38,6 +40,12 @@ pub fn report_lines(ui: &Ui, report: &ApplyReport) -> Vec<String> {
 impl Ui {
     pub fn print_plan(&self, plan: &Plan) {
         for line in plan_lines(self, plan) {
+            self.print(line);
+        }
+    }
+
+    pub fn print_notes(&self, plan: &Plan) {
+        for line in note_lines(self, plan) {
             self.print(line);
         }
     }

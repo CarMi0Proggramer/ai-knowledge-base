@@ -70,3 +70,12 @@ pub enum ContentError {
     #[error("duplicate skill name `{name}`")]
     DuplicateSkillName { name: String },
 }
+
+#[derive(Debug, PartialEq, Eq, Error)]
+pub enum AgentError {
+    #[error("{agent}: {operation} is not implemented yet")]
+    NotImplemented {
+        agent: &'static str,
+        operation: &'static str,
+    },
+}

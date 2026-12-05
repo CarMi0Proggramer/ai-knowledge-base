@@ -1,9 +1,12 @@
 use clap::{CommandFactory, Parser};
-use kb::cli::{Cli, Command};
+use kb::agents::agents_for;
+use kb::cli::{Cli, Command, MutatingArgs};
 use kb::content::{ContentSource, EmbeddedContent, SkillOrigin};
 use kb::context::{AgentKind, Context};
+use kb::executor;
 use kb::interactive::answers::into_command;
 use kb::interactive::{self, WizardOutcome};
+use kb::plan::Plan;
 use kb::ui::Ui;
 use std::io::IsTerminal;
 use std::process::ExitCode;
@@ -44,22 +47,37 @@ fn run_command(command: &Command, ui: &Ui) -> anyhow::Result<()> {
     let context = Context::from_env(common.env_overrides())?;
 
     match command {
-        Command::Install(args) if args.dry_run => {
-            print_target_dirs(&context, &common.agent.agents(), ui);
-            print_embedded_content(&EmbeddedContent, ui)?;
-        }
+        Command::Install(args) => run_install(args, &context, ui)?,
         command => ui.print(ui.muted(format!("{}: not implemented", command.name()))),
     }
     Ok(())
 }
 
+fn run_install(args: &MutatingArgs, context: &Context, ui: &Ui) -> anyhow::Result<()> {
+    let plan = plan_install(args, context)?;
+
+    if args.dry_run {
+        print_target_dirs(context, &args.common.agent.agents(), ui);
+        print_embedded_content(&EmbeddedContent, ui)?;
+        ui.print_plan(&plan);
+    } else {
+        ui.print_report(&executor::apply(&plan)?);
+        ui.print_notes(&plan);
+    }
+    Ok(())
+}
+
+fn plan_install(args: &MutatingArgs, context: &Context) -> anyhow::Result<Plan> {
+    let mut plan = Plan::new();
+    for agent in agents_for(args.common.agent) {
+        plan.merge(agent.plan_install(context, &EmbeddedContent)?);
+    }
+    Ok(plan)
+}
+
 fn print_target_dirs(context: &Context, agents: &[AgentKind], ui: &Ui) {
     for agent in agents {
-        let label = match agent {
-            AgentKind::Claude => "claude",
-            AgentKind::Kiro => "kiro",
-        };
-        ui.print(ui.item(label, context.agent_dir(*agent).display()));
+        ui.print(ui.item(agent.name(), context.agent_dir(*agent).display()));
     }
 }
 

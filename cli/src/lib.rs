@@ -1,3 +1,4 @@
+pub mod agents;
 pub mod block;
 pub mod cli;
 pub mod content;
