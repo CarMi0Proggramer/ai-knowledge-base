@@ -2,6 +2,7 @@
 name = "kb"
 version = "0.1.0"
 edition = "2024"
+description = "Install the knowledge base into Claude Code and Kiro CLI"
 
 [dependencies]
 anyhow = "1.0.105"

@@ -10,24 +10,57 @@ The knowledge is language-agnostic. Examples use pseudocode, and each language (
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `knowledge/`   | The content: preferences, standards, architecture, design patterns, workflows, technology guides, per-project rules. Start at `knowledge/README.md`. |
 | `skills/`      | Agent skills. Mine are `kb-*`. Third-party skills live in `skills/vendor/` and are never edited. See `skills/README.md`.                             |
+| `cli/`         | The `kb` CLI (Rust). It embeds `knowledge/` and `skills/` and installs them in Claude Code and Kiro CLI.                                             |
 | `checks/`      | Scripts and lint config that verify the MUST rules automatically. See `checks/README.md`.                                                            |
 | `tools/`       | Maintenance scripts, such as updating vendored skills from upstream.                                                                                 |
-| `package.json` | Entry points for the scripts above. No dependencies.                                                                                                 |
+| `package.json` | Entry points for the Node scripts in `checks/` and `tools/`. No dependencies.                                                                        |
 
-The rule for a new file: if it states what I want, it goes in `knowledge/`. If it does something with that knowledge, it goes in `skills/`, `checks/` or `tools/`.
+The rule for a new file: if it states what I want, it goes in `knowledge/`. If it does something with that knowledge, it goes in `skills/`, `cli/`, `checks/` or `tools/`.
 
 ## Setup
 
-Requires Node.js 26 or newer (`engines` in `package.json`). There are no dependencies to install.
+Install the `kb` CLI with Cargo (Rust 1.85 or newer). Cargo puts the binary in `~/.cargo/bin`, which must be in your `PATH`.
 
 ```bash
-export KB_HOME="$HOME/path/to/ai-knowledge-base"   # repository root
+cargo install --git https://github.com/CarMi0Proggramer/ai-knowledge-base kb
+kb install --dry-run --scope global   # review what would be written
+kb install --scope global
+kb doctor
 ```
+
+`knowledge/` and `skills/` are embedded in the binary at compile time. After changing them, rebuild and install again:
+
+```bash
+cargo install --git https://github.com/CarMi0Proggramer/ai-knowledge-base --force kb
+kb install
+```
+
+The Node scripts in `checks/` and `tools/` require Node.js 26 or newer (`engines` in `package.json`). There are no dependencies to install.
 
 ## Commands
 
 ```bash
-npm test                 # tests of checks/
+kb                       # interactive wizard (only in a terminal)
+kb install               # install the stub and the skills
+kb uninstall             # remove only what kb installed
+kb doctor                # check the installation (read-only, fails if something is wrong)
+```
+
+Options:
+
+| Option                      | Default           | Meaning                                                                      |
+| --------------------------- | ----------------- | ---------------------------------------------------------------------------- |
+| `--scope global\|project`   | `global`          | `global` writes under `~/.claude` and `~/.kiro`, `project` inside a project. |
+| `--agent claude\|kiro\|all` | `all`             | Which agents to install, uninstall or check.                                 |
+| `--project-dir <path>`      | current directory | Project root used by `--scope project`.                                      |
+| `--dry-run`                 | off               | Print the plan without writing. Only `install` and `uninstall`.              |
+
+`kb` with no arguments and no terminal prints the help and fails. The output is plain text, without colors, when stdout is not a terminal or `NO_COLOR` is set.
+
+Node scripts:
+
+```bash
+npm test                 # tests of checks/ and tools/
 npm run check:skills     # validate every SKILL.md
 npm run check:size       # 500-line limit on source files in this repo
 npm run vendor:check     # report outdated vendored skills (read-only)
@@ -36,9 +69,9 @@ npm run vendor:update    # update vendored skills to the latest upstream commit
 
 ## Status
 
-- Done: knowledge base, three `kb-*` skills, Cloudflare `security-audit` vendored, checks.
-- Not done: adapters/CLI that load the KB into each agent, a CI workflow, the bot that opens PRs for vendor updates.
+- Done: knowledge base, four `kb-*` skills, Cloudflare `security-audit` vendored, checks, and the `kb` CLI for Claude Code and Kiro CLI (`install`, `uninstall`, `doctor`, interactive wizard).
+- Not done: loading content from a path on disk instead of the embedded copy, turning a `.md` into a project in `knowledge/projects/`, more agents, a CI workflow, the bot that opens PRs for vendor updates.
 
 ## Decision: no frontmatter in `knowledge/`
 
-Documents in `knowledge/` are plain Markdown with no frontmatter and no tool-specific keys (`inclusion` is Kiro's, `trigger` is Antigravity's). The future CLI translates them to each agent's format. Anything that decides how a document is loaded (always, by file pattern, on demand) belongs to the CLI's own configuration, not to the documents. The levels (MUST, SHOULD, MAY, AVOID) stay in the text of each rule.
+Documents in `knowledge/` are plain Markdown with no frontmatter and no tool-specific keys (`inclusion` is Kiro's, `trigger` is Antigravity's). The `kb` CLI installs them unchanged and writes each agent's own format around them. Anything that decides how a document is loaded (always, by file pattern, on demand) belongs to the CLI's own configuration, not to the documents. The levels (MUST, SHOULD, MAY, AVOID) stay in the text of each rule.
