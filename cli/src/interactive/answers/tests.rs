@@ -4,7 +4,7 @@ use crate::cli::{MutatingArgs, ScopeArg};
 fn answers(action: WizardAction, mode: WizardMode) -> WizardAnswers {
     WizardAnswers {
         action,
-        agents: vec![AgentKind::Claude, AgentKind::Kiro],
+        agents: AgentKind::ALL.to_vec(),
         scope: Scope::Global,
         project_dir: None,
         mode,
@@ -48,9 +48,9 @@ fn doctor_ignores_mode() {
 }
 
 #[test]
-fn both_agents_map_to_agent_all() {
+fn all_agents_map_to_agent_all() {
     let command = into_command(answers(WizardAction::Install, WizardMode::Preview));
-    assert_eq!(command.common_args().agent, AgentArg::All);
+    assert_eq!(command.common_args().agent, vec![AgentArg::All]);
 }
 
 #[test]
@@ -59,11 +59,31 @@ fn single_agent_maps_to_that_agent() {
     kiro_only.agents = vec![AgentKind::Kiro];
     let mut claude_only = answers(WizardAction::Install, WizardMode::Preview);
     claude_only.agents = vec![AgentKind::Claude];
+    let mut antigravity_only = answers(WizardAction::Install, WizardMode::Preview);
+    antigravity_only.agents = vec![AgentKind::Antigravity];
 
-    assert_eq!(into_command(kiro_only).common_args().agent, AgentArg::Kiro);
+    assert_eq!(
+        into_command(kiro_only).common_args().agent,
+        vec![AgentArg::Kiro]
+    );
     assert_eq!(
         into_command(claude_only).common_args().agent,
-        AgentArg::Claude
+        vec![AgentArg::Claude]
+    );
+    assert_eq!(
+        into_command(antigravity_only).common_args().agent,
+        vec![AgentArg::Antigravity]
+    );
+}
+
+#[test]
+fn subset_of_agents_preserves_only_selected_agents() {
+    let mut subset = answers(WizardAction::Install, WizardMode::Preview);
+    subset.agents = vec![AgentKind::Antigravity, AgentKind::Claude];
+
+    assert_eq!(
+        into_command(subset).common_args().agent,
+        vec![AgentArg::Claude, AgentArg::Antigravity]
     );
 }
 

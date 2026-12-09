@@ -50,6 +50,10 @@ fn project_scope_prints_project_dirs() {
         .stdout(predicate::str::contains(line_for(
             "kiro",
             &project.path().join(".kiro"),
+        )))
+        .stdout(predicate::str::contains(line_for(
+            "antigravity",
+            &project.path().join(".agents"),
         )));
 }
 
@@ -68,6 +72,10 @@ fn global_scope_prints_home_dirs() {
         .stdout(predicate::str::contains(line_for(
             "kiro",
             &home.path().join(".kiro"),
+        )))
+        .stdout(predicate::str::contains(line_for(
+            "antigravity",
+            &home.path().join(".gemini").join("config"),
         )));
 }
 
@@ -80,5 +88,6 @@ fn agent_filter_limits_output() {
         .assert()
         .success()
         .stdout(predicate::str::contains("claude:"))
-        .stdout(predicate::str::contains("kiro:").not());
+        .stdout(predicate::str::contains("kiro:").not())
+        .stdout(predicate::str::contains("antigravity:").not());
 }

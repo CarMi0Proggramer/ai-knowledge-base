@@ -69,7 +69,8 @@ fn ask_agents() -> io::Result<Vec<AgentKind>> {
     cliclack::multiselect("Which agents?")
         .item(AgentKind::Claude, "Claude Code", "")
         .item(AgentKind::Kiro, "Kiro CLI", "")
-        .initial_values(vec![AgentKind::Claude, AgentKind::Kiro])
+        .item(AgentKind::Antigravity, "Antigravity", "")
+        .initial_values(AgentKind::ALL.to_vec())
         .required(true)
         .interact()
 }

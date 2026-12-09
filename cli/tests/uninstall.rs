@@ -195,6 +195,9 @@ fn uninstall_without_install_succeeds_with_note() {
         ))
         .stdout(predicate::str::contains(
             "note: kiro: nothing installed by kb",
+        ))
+        .stdout(predicate::str::contains(
+            "note: antigravity: nothing installed by kb",
         ));
 
     assert_eq!(snapshot(home.path()), BTreeSet::new());
@@ -240,9 +243,14 @@ fn uninstall_agent_filter_only_touches_that_agent() {
     let home = TempDir::new().expect("HOME temporary directory");
     run_kb(home.path(), &["install"]).success();
     let claude_before = snapshot(&home.path().join(".claude"));
+    let antigravity_before = snapshot(&home.path().join(".gemini").join("config"));
 
     run_kb(home.path(), &["uninstall", "--agent", "kiro"]).success();
 
     assert!(!home.path().join(".kiro").exists());
     assert_eq!(snapshot(&home.path().join(".claude")), claude_before);
+    assert_eq!(
+        snapshot(&home.path().join(".gemini").join("config")),
+        antigravity_before
+    );
 }

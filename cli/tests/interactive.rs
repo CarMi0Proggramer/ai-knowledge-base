@@ -45,6 +45,10 @@ fn flags_still_work_exactly_as_before() {
     let home = tempfile::TempDir::new().expect("HOME temporary directory");
     let claude_line = format!("claude: {}", home.path().join(".claude").display());
     let kiro_line = format!("kiro: {}", home.path().join(".kiro").display());
+    let antigravity_line = format!(
+        "antigravity: {}",
+        home.path().join(".gemini").join("config").display()
+    );
 
     kb_command_with_home(home.path())
         .args(["install", "--dry-run"])
@@ -52,6 +56,7 @@ fn flags_still_work_exactly_as_before() {
         .success()
         .stdout(predicate::str::contains(claude_line))
         .stdout(predicate::str::contains(kiro_line))
+        .stdout(predicate::str::contains(antigravity_line))
         .stdout(predicate::str::is_match(r"(?m)^skill: kb-[a-z-]+ \((own|vendor)\)$").unwrap())
         .stdout(predicate::str::is_match(r"(?m)^knowledge files: \d+$").unwrap());
 }
