@@ -10,7 +10,7 @@ The knowledge is language-agnostic. Examples use pseudocode, and each language (
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `knowledge/`   | The content: preferences, standards, architecture, design patterns, workflows, technology guides, per-project rules. Start at `knowledge/README.md`. |
 | `skills/`      | Agent skills. Mine are `kb-*`. Third-party skills live in `skills/vendor/` and are never edited. See `skills/README.md`.                             |
-| `cli/`         | The `kb` CLI (Rust). It embeds `knowledge/` and `skills/` and installs them in Claude Code and Kiro CLI.                                             |
+| `cli/`         | The `kb` CLI (Rust). It embeds `knowledge/` and `skills/` and installs them in Claude Code, Kiro CLI and Antigravity.                                |
 | `checks/`      | Scripts and lint config that verify the MUST rules automatically. See `checks/README.md`.                                                            |
 | `tools/`       | Maintenance scripts, such as updating vendored skills from upstream.                                                                                 |
 | `package.json` | Entry points for the Node scripts in `checks/` and `tools/`. No dependencies.                                                                        |
@@ -48,12 +48,12 @@ kb doctor                # check the installation (read-only, fails if something
 
 Options:
 
-| Option                      | Default           | Meaning                                                                      |
-| --------------------------- | ----------------- | ---------------------------------------------------------------------------- |
-| `--scope global\|project`   | `global`          | `global` writes under `~/.claude` and `~/.kiro`, `project` inside a project. |
-| `--agent claude\|kiro\|all` | `all`             | Which agents to install, uninstall or check.                                 |
-| `--project-dir <path>`      | current directory | Project root used by `--scope project`.                                      |
-| `--dry-run`                 | off               | Print the plan without writing. Only `install` and `uninstall`.              |
+| Option                                   | Default           | Meaning                                                                                                                          |
+| ---------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `--scope global\|project`                | `global`          | `global` writes under `~/.claude`, `~/.kiro` and `~/.gemini/config`; `project` inside a project (`.claude`, `.kiro`, `.agents`). |
+| `--agent claude\|kiro\|antigravity\|all` | `all`             | Which agents to install, uninstall or check. Repeatable or comma-separated (e.g. `--agent claude,antigravity`).                  |
+| `--project-dir <path>`                   | current directory | Project root used by `--scope project`.                                                                                          |
+| `--dry-run`                              | off               | Print the plan without writing. Only `install` and `uninstall`.                                                                  |
 
 `kb` with no arguments and no terminal prints the help and fails. The output is plain text, without colors, when stdout is not a terminal or `NO_COLOR` is set.
 
@@ -69,8 +69,8 @@ npm run vendor:update    # update vendored skills to the latest upstream commit
 
 ## Status
 
-- Done: knowledge base, four `kb-*` skills, Cloudflare `security-audit` vendored, checks, and the `kb` CLI for Claude Code and Kiro CLI (`install`, `uninstall`, `doctor`, interactive wizard).
-- Not done: loading content from a path on disk instead of the embedded copy, turning a `.md` into a project in `knowledge/projects/`, more agents, a CI workflow, the bot that opens PRs for vendor updates.
+- Done: knowledge base, four `kb-*` skills, Cloudflare `security-audit` vendored, checks, and the `kb` CLI for Claude Code, Kiro CLI and Antigravity (`install`, `uninstall`, `doctor`, interactive wizard).
+- Not done: loading content from a path on disk instead of the embedded copy, turning a `.md` into a project in `knowledge/projects/`, more agents (Cursor, Copilot).
 
 ## Decision: no frontmatter in `knowledge/`
 

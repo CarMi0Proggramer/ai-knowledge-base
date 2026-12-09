@@ -57,6 +57,10 @@ fn dry_run_groups_plan_by_agent_with_headings_and_blank_line_after_each() {
     let kiro_section = stdout
         .find("\n\nKiro\n")
         .expect("Kiro heading after a blank line");
+    let antigravity_section = stdout
+        .find("\n\nAntigravity\n")
+        .expect("Antigravity heading after a blank line");
     assert!(claude_section < kiro_section);
+    assert!(kiro_section < antigravity_section);
     assert!(stdout.ends_with("\n\n"));
 }

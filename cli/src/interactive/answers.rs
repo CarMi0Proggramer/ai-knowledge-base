@@ -34,7 +34,7 @@ pub fn into_command(answers: WizardAnswers) -> Command {
         kind: command_kind(answers.action),
         common: CommonArgs {
             scope: answers.scope.into(),
-            agent: agent_arg(&answers.agents),
+            agent: agent_args(&answers.agents),
             project_dir,
         },
         dry_run: answers.mode == WizardMode::Preview,
@@ -49,11 +49,17 @@ fn command_kind(action: WizardAction) -> CommandKind {
     }
 }
 
-fn agent_arg(agents: &[AgentKind]) -> AgentArg {
-    match agents {
-        [single_agent] => (*single_agent).into(),
-        _ => AgentArg::All,
+fn agent_args(agents: &[AgentKind]) -> Vec<AgentArg> {
+    let all_selected = AgentKind::ALL.iter().all(|kind| agents.contains(kind));
+    if agents.is_empty() || all_selected {
+        return vec![AgentArg::All];
     }
+
+    AgentKind::ALL
+        .into_iter()
+        .filter(|kind| agents.contains(kind))
+        .map(AgentArg::from)
+        .collect()
 }
 
 #[cfg(test)]

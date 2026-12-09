@@ -25,7 +25,7 @@ skills/
 
 ## Install
 
-The `kb` CLI (`cli/`) embeds `knowledge/` and these skills and installs them in Claude Code and Kiro CLI:
+The `kb` CLI (`cli/`) embeds `knowledge/` and these skills and installs them in Claude Code, Kiro CLI and Antigravity:
 
 ```bash
 kb install --dry-run   # show what would be written
@@ -42,6 +42,6 @@ node checks/scripts/validate-skills.mjs
 
 ## Not done yet
 
-- Install for agents other than Claude Code and Kiro CLI (`.cursor/rules`, Copilot instructions, Antigravity).
+- Install for agents other than Claude Code, Kiro CLI and Antigravity (`.cursor/rules`, Copilot instructions).
 - Install `knowledge/projects/`. Skills already look for `{{KB_REFERENCES}}/projects/<repository>/` and skip it when it does not exist.
 - Frontmatter (`level`, `load`, `applies-to`) on the KB documents. The CLI needs it to decide what is always loaded and what is on demand.

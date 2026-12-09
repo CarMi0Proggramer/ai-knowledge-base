@@ -97,7 +97,7 @@ fn run_command(command: &Command, ui: &Ui) -> anyhow::Result<ExitCode> {
 
 fn run_doctor(args: &CommonArgs, context: &Context, ui: &Ui) -> anyhow::Result<ExitCode> {
     let mut findings = Vec::new();
-    for agent in agents_for(args.agent) {
+    for agent in agents_for(&args.agent) {
         findings.extend(agent.diagnose(context, &EmbeddedContent)?);
     }
     ui.print(render_report(ui, &findings));
@@ -119,7 +119,7 @@ impl MutatingRun<'_> {
     }
 
     fn plan_per_agent(&self, operation: Operation) -> anyhow::Result<Vec<AgentPlan>> {
-        agents_for(self.args.common.agent)
+        agents_for(&self.args.common.agent)
             .iter()
             .map(|agent| {
                 Ok(AgentPlan {

@@ -133,6 +133,11 @@ fn flow_kiro_global() {
 }
 
 #[test]
+fn flow_antigravity_global() {
+    assert_full_flow("antigravity", Scope::Global);
+}
+
+#[test]
 fn flow_all_global() {
     assert_full_flow("all", Scope::Global);
 }
@@ -148,13 +153,18 @@ fn flow_kiro_project() {
 }
 
 #[test]
+fn flow_antigravity_project() {
+    assert_full_flow("antigravity", Scope::Project);
+}
+
+#[test]
 fn flow_all_project() {
     assert_full_flow("all", Scope::Project);
 }
 
 #[test]
 fn uninstall_keeps_user_skill_with_same_name() {
-    for agent_dir in [".claude", ".kiro"] {
+    for agent_dir in [".claude", ".kiro", ".gemini/config"] {
         let sandbox = Sandbox::new(Scope::Global);
         let user_skill = sandbox
             .install_root()

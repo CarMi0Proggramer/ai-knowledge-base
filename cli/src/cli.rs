@@ -12,6 +12,7 @@ pub enum ScopeArg {
 pub enum AgentArg {
     Claude,
     Kiro,
+    Antigravity,
     All,
 }
 
@@ -38,6 +39,7 @@ impl From<AgentKind> for AgentArg {
         match agent {
             AgentKind::Claude => AgentArg::Claude,
             AgentKind::Kiro => AgentArg::Kiro,
+            AgentKind::Antigravity => AgentArg::Antigravity,
         }
     }
 }
@@ -47,9 +49,21 @@ impl AgentArg {
         match self {
             AgentArg::Claude => vec![AgentKind::Claude],
             AgentArg::Kiro => vec![AgentKind::Kiro],
-            AgentArg::All => vec![AgentKind::Claude, AgentKind::Kiro],
+            AgentArg::Antigravity => vec![AgentKind::Antigravity],
+            AgentArg::All => AgentKind::ALL.to_vec(),
         }
     }
+}
+
+pub fn resolve_agents(selection: &[AgentArg]) -> Vec<AgentKind> {
+    if selection.is_empty() || selection.contains(&AgentArg::All) {
+        return AgentKind::ALL.to_vec();
+    }
+
+    AgentKind::ALL
+        .into_iter()
+        .filter(|kind| selection.contains(&AgentArg::from(*kind)))
+        .collect()
 }
 
 #[derive(Args, Debug, PartialEq, Eq)]
@@ -57,8 +71,13 @@ pub struct CommonArgs {
     #[arg(long, value_enum, default_value_t = ScopeArg::Global)]
     pub scope: ScopeArg,
 
-    #[arg(long, value_enum, default_value_t = AgentArg::All)]
-    pub agent: AgentArg,
+    #[arg(
+        long,
+        value_enum,
+        value_delimiter = ',',
+        default_values_t = [AgentArg::All]
+    )]
+    pub agent: Vec<AgentArg>,
 
     #[arg(long)]
     pub project_dir: Option<PathBuf>,
@@ -137,7 +156,7 @@ impl Command {
 #[command(
     name = "kb",
     version,
-    about = "Install the knowledge base into Claude Code and Kiro CLI"
+    about = "Install the knowledge base into Claude Code, Kiro CLI and Antigravity"
 )]
 pub struct Cli {
     #[command(subcommand)]

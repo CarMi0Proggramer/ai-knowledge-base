@@ -69,8 +69,9 @@ fn doctor_reports_ok_after_install() {
 
     run_kb(home.path(), &["doctor"])
         .success()
-        .stdout(predicate::str::is_match(r"(?m)^\[OK\]   claude  ").expect("regex"))
-        .stdout(predicate::str::is_match(r"(?m)^\[OK\]   kiro    ").expect("regex"))
+        .stdout(predicate::str::is_match(r"(?m)^\[OK\]   claude       ").expect("regex"))
+        .stdout(predicate::str::is_match(r"(?m)^\[OK\]   kiro         ").expect("regex"))
+        .stdout(predicate::str::is_match(r"(?m)^\[OK\]   antigravity  ").expect("regex"))
         .stdout(predicate::str::contains("[WARN]").not())
         .stdout(predicate::str::contains("[FAIL]").not())
         .stdout(predicate::str::is_match(r"(?m)^total: \d+ OK, 0 WARN, 0 FAIL$").expect("regex"));
@@ -83,7 +84,7 @@ fn doctor_reports_fail_when_nothing_installed() {
     run_kb(home.path(), &["doctor"])
         .failure()
         .stdout(predicate::str::contains("not installed: run `kb install`"))
-        .stdout(predicate::str::contains("total: 0 OK, 0 WARN, 2 FAIL"));
+        .stdout(predicate::str::contains("total: 0 OK, 0 WARN, 3 FAIL"));
 }
 
 #[test]
@@ -133,6 +134,24 @@ fn doctor_fails_when_kb_md_lacks_managed_marker() {
         .failure()
         .stdout(fail_line("kb.md"))
         .stdout(predicate::str::contains("<!-- kb:managed -->"));
+}
+
+#[test]
+fn doctor_fails_when_antigravity_rule_lacks_always_on_frontmatter() {
+    let home = installed_home("antigravity");
+    let rule = home
+        .path()
+        .join(".gemini")
+        .join("config")
+        .join("rules")
+        .join("kb.md");
+    let text = fs::read_to_string(&rule).expect("read rule");
+    fs::write(&rule, text.replace("trigger: always_on", "trigger: manual")).expect("write rule");
+
+    run_kb(home.path(), &["doctor", "--agent", "antigravity"])
+        .failure()
+        .stdout(fail_line("kb.md"))
+        .stdout(predicate::str::contains("trigger: always_on"));
 }
 
 #[test]
@@ -228,6 +247,9 @@ fn doctor_project_scope_checks_project_dirs() {
         ))
         .stdout(predicate::str::contains(
             project.path().join(".kiro").display().to_string(),
+        ))
+        .stdout(predicate::str::contains(
+            project.path().join(".agents").display().to_string(),
         ));
     run_kb(home.path(), &["doctor"])
         .failure()

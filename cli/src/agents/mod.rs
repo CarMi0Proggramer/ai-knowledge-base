@@ -1,12 +1,15 @@
+mod antigravity;
 mod claude;
 mod kiro;
+mod managed_file;
 mod shared;
 pub mod stub;
 
+pub use antigravity::AntigravityAgent;
 pub use claude::ClaudeAgent;
 pub use kiro::KiroAgent;
 
-use crate::cli::AgentArg;
+use crate::cli::{AgentArg, resolve_agents};
 use crate::content::ContentSource;
 use crate::context::{AgentKind, Context};
 use crate::doctor::Finding;
@@ -24,14 +27,14 @@ pub trait Agent {
     ) -> Result<Vec<Finding>, AgentError>;
 }
 
-pub fn agents_for(selection: AgentArg) -> Vec<Box<dyn Agent>> {
-    selection
-        .agents()
+pub fn agents_for(selection: &[AgentArg]) -> Vec<Box<dyn Agent>> {
+    resolve_agents(selection)
         .into_iter()
         .map(|kind| -> Box<dyn Agent> {
             match kind {
                 AgentKind::Claude => Box::new(ClaudeAgent),
                 AgentKind::Kiro => Box::new(KiroAgent),
+                AgentKind::Antigravity => Box::new(AntigravityAgent),
             }
         })
         .collect()
@@ -41,7 +44,7 @@ pub fn agents_for(selection: AgentArg) -> Vec<Box<dyn Agent>> {
 mod tests {
     use super::*;
 
-    fn kinds_for(selection: AgentArg) -> Vec<AgentKind> {
+    fn kinds_for(selection: &[AgentArg]) -> Vec<AgentKind> {
         agents_for(selection)
             .iter()
             .map(|agent| agent.kind())
@@ -49,20 +52,40 @@ mod tests {
     }
 
     #[test]
-    fn agents_for_claude_returns_only_claude() {
-        assert_eq!(kinds_for(AgentArg::Claude), vec![AgentKind::Claude]);
-    }
-
-    #[test]
-    fn agents_for_kiro_returns_only_kiro() {
-        assert_eq!(kinds_for(AgentArg::Kiro), vec![AgentKind::Kiro]);
-    }
-
-    #[test]
-    fn agents_for_all_returns_claude_then_kiro() {
+    fn agents_for_single_selection_returns_only_that_agent() {
+        assert_eq!(kinds_for(&[AgentArg::Claude]), vec![AgentKind::Claude]);
+        assert_eq!(kinds_for(&[AgentArg::Kiro]), vec![AgentKind::Kiro]);
         assert_eq!(
-            kinds_for(AgentArg::All),
-            vec![AgentKind::Claude, AgentKind::Kiro]
+            kinds_for(&[AgentArg::Antigravity]),
+            vec![AgentKind::Antigravity]
+        );
+    }
+
+    #[test]
+    fn agents_for_all_returns_every_agent_in_canonical_order() {
+        assert_eq!(
+            kinds_for(&[AgentArg::All]),
+            vec![AgentKind::Claude, AgentKind::Kiro, AgentKind::Antigravity]
+        );
+    }
+
+    #[test]
+    fn agents_for_subset_deduplicates_and_keeps_canonical_order() {
+        assert_eq!(
+            kinds_for(&[
+                AgentArg::Antigravity,
+                AgentArg::Claude,
+                AgentArg::Antigravity
+            ]),
+            vec![AgentKind::Claude, AgentKind::Antigravity]
+        );
+    }
+
+    #[test]
+    fn agents_for_selection_with_all_resolves_to_all_without_duplicates() {
+        assert_eq!(
+            kinds_for(&[AgentArg::Claude, AgentArg::All]),
+            vec![AgentKind::Claude, AgentKind::Kiro, AgentKind::Antigravity]
         );
     }
 }

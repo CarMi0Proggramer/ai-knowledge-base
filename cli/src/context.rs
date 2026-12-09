@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 pub const HOME_VARIABLE: &str = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
 const CLAUDE_DIR_NAME: &str = ".claude";
 const KIRO_DIR_NAME: &str = ".kiro";
+const GEMINI_DIR_NAME: &str = ".gemini";
+const ANTIGRAVITY_GLOBAL_SUBDIR: &str = "config";
+const ANTIGRAVITY_PROJECT_DIR_NAME: &str = ".agents";
 const CLAUDE_INSTRUCTIONS_FILE: &str = "CLAUDE.md";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -16,13 +19,17 @@ pub enum Scope {
 pub enum AgentKind {
     Claude,
     Kiro,
+    Antigravity,
 }
 
 impl AgentKind {
+    pub const ALL: [AgentKind; 3] = [AgentKind::Claude, AgentKind::Kiro, AgentKind::Antigravity];
+
     pub fn name(self) -> &'static str {
         match self {
             AgentKind::Claude => "claude",
             AgentKind::Kiro => "kiro",
+            AgentKind::Antigravity => "antigravity",
         }
     }
 
@@ -30,6 +37,7 @@ impl AgentKind {
         match self {
             AgentKind::Claude => "Claude",
             AgentKind::Kiro => "Kiro",
+            AgentKind::Antigravity => "Antigravity",
         }
     }
 }
@@ -84,6 +92,23 @@ impl Context {
         self.scope_root().join(KIRO_DIR_NAME)
     }
 
+    pub fn antigravity_dir(&self) -> PathBuf {
+        match self.scope {
+            Scope::Global => self
+                .home
+                .join(GEMINI_DIR_NAME)
+                .join(ANTIGRAVITY_GLOBAL_SUBDIR),
+            Scope::Project => self.project_dir.join(ANTIGRAVITY_PROJECT_DIR_NAME),
+        }
+    }
+
+    pub fn antigravity_global_root(&self) -> Option<PathBuf> {
+        match self.scope {
+            Scope::Global => Some(self.home.join(GEMINI_DIR_NAME)),
+            Scope::Project => None,
+        }
+    }
+
     pub fn claude_md_path(&self) -> PathBuf {
         match self.scope {
             Scope::Global => self.claude_dir().join(CLAUDE_INSTRUCTIONS_FILE),
@@ -95,6 +120,7 @@ impl Context {
         match agent {
             AgentKind::Claude => self.claude_dir(),
             AgentKind::Kiro => self.kiro_dir(),
+            AgentKind::Antigravity => self.antigravity_dir(),
         }
     }
 
@@ -181,6 +207,31 @@ mod tests {
             context_for(Scope::Project).kiro_dir(),
             PathBuf::from("/work/project").join(".kiro")
         );
+    }
+
+    #[test]
+    fn antigravity_dir_global_is_home_dot_gemini_config() {
+        assert_eq!(
+            context_for(Scope::Global).antigravity_dir(),
+            PathBuf::from("/home/demo").join(".gemini").join("config")
+        );
+    }
+
+    #[test]
+    fn antigravity_dir_project_is_project_dot_agents() {
+        assert_eq!(
+            context_for(Scope::Project).antigravity_dir(),
+            PathBuf::from("/work/project").join(".agents")
+        );
+    }
+
+    #[test]
+    fn antigravity_global_root_is_only_present_in_global_scope() {
+        assert_eq!(
+            context_for(Scope::Global).antigravity_global_root(),
+            Some(PathBuf::from("/home/demo").join(".gemini"))
+        );
+        assert_eq!(context_for(Scope::Project).antigravity_global_root(), None);
     }
 
     #[test]
