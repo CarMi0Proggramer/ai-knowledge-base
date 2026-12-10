@@ -26,13 +26,13 @@ Both modes start the same way. Read `{{KB_REFERENCES}}/preferences/design-patter
 4. **Open only the pattern file you are considering** (`{{KB_REFERENCES}}/design-patterns/<category>/<name>.md`) and read its "When NOT to Use" before recommending it.
 5. **Check the project:** existing architecture, language features and framework conventions. Match them. Read the guide for the language in `{{KB_REFERENCES}}/technology-guides/languages/` when one exists: some patterns reduce to a function, a map or a trait in a given language, and its "Idioms and KB rules" table says where the language idiom wins.
 
-Output:
+Output (one short line per field, no intro/outro prose; follow `{{KB_REFERENCES}}/preferences/communication.md`):
 
 ```
-Problem: <one or two sentences>
+Problem: <one line>
 Recommendation: <pattern name | no pattern>
-Why: <the concrete benefit, tied to this code>
-Cost: <added files, indirection, what a reader must now learn>
+Why: <concrete benefit, tied to this code>
+Cost: <added files, indirection>
 Alternatives considered: <simpler option and why it is or is not enough>
 Where it lives: <path, per {{KB_REFERENCES}}/architecture/scope-based-organization.md>
 ```
@@ -60,7 +60,7 @@ Where it lives: <path, per {{KB_REFERENCES}}/architecture/scope-based-organizati
 4. **Check simpler options first** (plain function, parameter, lookup map, injected function) and recommend the simplest that works.
 5. **Match the project.** Existing architecture, language features and framework conventions come first.
 
-Output, grouped by verdict, with evidence:
+Output, grouped by verdict, with evidence (one short line per field, no intro/outro prose):
 
 ```
 [opportunity] <path>:12
@@ -75,7 +75,7 @@ Smell: TaxStrategy interface with one implementation
 Suggestion: replace with a plain function
 ```
 
-End with what you reviewed and what you did not.
+End with one line stating reviewed vs skipped scope.
 
 ## Rules
 

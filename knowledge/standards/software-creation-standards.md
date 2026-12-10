@@ -42,7 +42,7 @@ These rules are mandatory whenever planning, implementing, refactoring, or revie
 - Use the project's existing framework and supported version. Do not assume that APIs from a newer version are available.
 - Do not introduce a new framework, library, state manager, or architectural pattern without a concrete need and a clear explanation.
 - Follow existing conventions when they are sound; do not blindly copy poor patterns simply because they already exist.
-- If a framework-specific best practice conflicts with an existing architectural constraint, explain the trade-off and choose the safest maintainable solution.
+- If a framework-specific best practice conflicts with an existing architectural constraint, state the trade-off in one line and choose the safest maintainable solution.
 
 ## 4. Separation of concerns
 
@@ -105,7 +105,7 @@ Avoid both extremes: do not create a monolithic “god” module, and do not add
 - Refactor only what is needed to implement the task safely unless a larger refactor is explicitly requested.
 - Preserve existing behavior and public interfaces unless a change is required.
 - Do not add dependencies or replace libraries without a concrete need and clear justification.
-- When a legacy limitation forces a compromise, isolate it behind a clear boundary and explain it rather than spreading it through the codebase.
+- When a legacy limitation forces a compromise, isolate it behind a clear boundary and state it concisely rather than spreading it through the codebase.
 - If a requested change could break compatibility, identify the risk and verify the affected behavior.
 
 ## 9. File and folder organization
@@ -161,17 +161,27 @@ Avoid both extremes: do not create a monolithic “god” module, and do not add
 2. Review whether every module has a clear, cohesive responsibility.
 3. Check for duplication, unnecessary abstractions, deep nesting, unsafe types, swallowed errors, security issues, and accessibility gaps where relevant.
 4. Run relevant tests and checks when possible.
-5. Summarize the changes, design decisions, verification results, and remaining concerns.
+5. Report changes, verification results, and remaining concerns concisely (no prose; see Section 13).
 
 ## 13. Required final response format
 
-At the end of each coding task, report:
+At the end of each coding task, report in compact, telegraphic bullets (one short line per item, no filler or prose, omit empty sections; see `../preferences/communication.md`):
 
-- **Implemented:** what changed.
-- **Structure:** which modules/components/services/utilities were created or modified and why.
-- **File-size check:** confirm that all created or modified handwritten source files are at or below 500 lines. If any exceed the limit, disclose the violation and do not claim compliance.
-- **Verification:** tests, lint, type checking, static analysis, or build commands actually run and their results.
-- **Known limitations:** relevant legacy constraints, assumptions, or checks that could not be performed.
+- **Implemented:** concrete change in one line.
+- **Structure:** created or modified paths and role (compact list).
+- **File-size check:** `OK (max N lines)` or the exact violating file and line count. Never claim compliance without checking.
+- **Verification:** commands actually run and terse results (e.g., `vitest — 66/79 failed (suite down); tsc — OK`).
+- **Known limitations:** assumptions, legacy constraints, or skipped checks (omit if none).
+
+Example:
+
+```text
+- Implemented: added max-length validation to POST /users.
+- Structure: src/users/schema.ts (new), src/users/handler.ts (mod).
+- File-size: OK (max 142 lines).
+- Verification: vitest — 66/79 failed (suite down); tsc — OK.
+- Known limitations: integration tests skipped (no DB).
+```
 
 ## 14. Priority rules
 

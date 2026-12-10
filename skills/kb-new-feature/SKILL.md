@@ -22,7 +22,7 @@ The KB documents live in `{{KB_REFERENCES}}/`. Read them from there, not from me
 
 ## Step 2. Plan
 
-- Write a short plan when the task touches several files or responsibilities: affected modules, where each new file goes (`{{KB_REFERENCES}}/architecture/scope-based-organization.md`), and test strategy.
+- Write a short, bullet-only plan (no prose) when the task touches several files or responsibilities: affected modules, where each new file goes (`{{KB_REFERENCES}}/architecture/scope-based-organization.md`), and test strategy.
 - Compare alternatives only when the decision matters. Prefer the simplest design that meets the current need. Use `kb-pattern-advisor` if a pattern seems relevant.
 - If you notice a refactor opportunity, ask before doing it (`{{KB_REFERENCES}}/preferences/refactor.md`).
 
@@ -58,11 +58,11 @@ Only when the user asks for a commit or the task includes one. Never push or ope
 
 ## Step 7. Report
 
-Finish with:
+Finish with compact, telegraphic bullets (one short line per item, no intro/outro prose, omit empty sections; follow `{{KB_REFERENCES}}/preferences/communication.md`):
 
-- **Implemented:** what changed.
-- **Structure:** modules created or modified and why.
-- **File-size check:** every touched source file at or below 500 lines (state the result of the script or of `wc -l`).
-- **Verification:** commands actually run and their results. Never claim a pass you did not observe.
-- **Commits:** the messages used, if any were made.
-- **Known limitations:** assumptions and checks that could not be run.
+- **Implemented:** concrete change in one line.
+- **Structure:** created/modified paths and role (compact list).
+- **File-size check:** `OK (max N lines)` or violating file and line count (from script or `wc -l`).
+- **Verification:** commands run and terse results (e.g. `vitest — 66/79 failed (suite down); tsc — OK`). Never claim a pass you did not observe.
+- **Commits:** exact commit messages used (omit if none).
+- **Known limitations:** assumptions or checks not run (omit if none).
