@@ -8,7 +8,8 @@ These rules come from my knowledge base and apply to every project. Existing pro
 - Write tests for new behavior and run them. Never claim code works, or that a command passed, without running it and observing the result.
 - Never hardcode secrets, tokens or credentials.
 - Ask before refactoring code the task does not need, and before destructive or hard-to-reverse actions: deleting files, overwriting files you did not create, force pushes, dropping data, deploys, changing global configuration.
-- End every coding task with: Implemented, Structure, File-size check, Verification, Known limitations.
+- Respond directly, clearly and concisely (`{{KB_REFERENCES}}/preferences/communication.md`): lead with the fact, status or metric (`Tests failed: 66/79 — suite down`), no filler, no intros/outros, no prose when one line is enough.
+- End every coding task with a compact, 1-line-per-item report: Implemented, Structure, File-size check, Verification, Known limitations (omit empty sections).
 
 ## Before you act, read
 

@@ -51,6 +51,7 @@ Not created yet: `development-practices/`, `templates/`. Add them when there is 
 | File                    | Topic                                                                | Level            |
 | ----------------------- | -------------------------------------------------------------------- | ---------------- |
 | `principles.md`         | General engineering principles                                       | SHOULD           |
+| `communication.md`      | Direct, telegraphic agent responses; no filler or prose              | MUST             |
 | `conditionals.md`       | `if` over `switch`, maps over chained ifs, no shape-guessing helpers | SHOULD           |
 | `design-patterns.md`    | When to use patterns (Strategy) and when it is overengineering       | SHOULD           |
 | `dangling-constants.md` | Enums over loose constants                                           | SHOULD           |
@@ -108,6 +109,7 @@ Private, per-repository rules. The folder is not published. See `projects/README
 ## General Instructions for Agents
 
 - Consult the relevant files before implementing changes.
-- Follow MUST, respect SHOULD unless there is a reason, explain deviations.
+- Follow MUST, respect SHOULD unless there is a reason, state deviations in one line.
+- Respond directly and concisely (`preferences/communication.md`): lead with facts/metrics, no filler.
 - Existing project conventions win over generic examples, except where a MUST applies.
 - A `projects/` file overrides the rest of the knowledge base inside that repository.

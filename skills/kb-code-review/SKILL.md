@@ -48,7 +48,7 @@ Read `{{KB_REFERENCES}}/README.md` first. It maps every file and its level (MUST
 
 ## Output
 
-Group by verdict. For each finding:
+No intro, no narrative summary (follow `{{KB_REFERENCES}}/preferences/communication.md`). Group by verdict. For each finding:
 
 ```
 [violation] <path>:42
@@ -57,4 +57,4 @@ Evidence: the offending line, quoted exactly (a lambda parameter named `u`)
 Fix: the same line with a descriptive name (`user`)
 ```
 
-End with the checks you ran and their results, and the ones you could not run and why. Never state that something passed unless you ran it.
+End with 1 line per check run (e.g. `vitest: 66/79 failed (suite down)`, `eslint: OK`) and 1 line for any skipped check with reason. Never state that something passed unless you ran it.
