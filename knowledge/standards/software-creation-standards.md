@@ -72,6 +72,7 @@ Avoid both extremes: do not create a monolithic “god” module, and do not add
 - Prefer self-explanatory code over comments. If a comment feels necessary, first try to rename, extract, or simplify the code until the comment becomes redundant.
 - Comments are a last resort: use them only for genuinely non-obvious constraints, external decisions, or context that cannot be expressed in code.
 - Prefer straightforward, explicit code over clever one-liners or unnecessary indirection.
+- Format code with logical vertical spacing: one statement per line and a single blank line between distinct logical sections (see `../preferences/logical-spacing.md`).
 - Follow repository formatting, linting, import, and error-handling conventions unless they conflict with these mandatory standards.
 - Keep public interfaces and module contracts small, predictable, and documented where useful.
 
