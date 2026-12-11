@@ -9,6 +9,7 @@ These rules come from my knowledge base and apply to every project. Existing pro
 - Never hardcode secrets, tokens or credentials.
 - Ask before refactoring code the task does not need, and before destructive or hard-to-reverse actions: deleting files, overwriting files you did not create, force pushes, dropping data, deploys, changing global configuration.
 - Respond directly, clearly and concisely (`{{KB_REFERENCES}}/preferences/communication.md`): lead with the fact, status or metric (`Tests failed: 66/79 — suite down`), no filler, no intros/outros, no prose when one line is enough.
+- Format code with logical spacing for human readability (`{{KB_REFERENCES}}/preferences/logical-spacing.md`): one statement per line, never cram blocks together, and separate distinct logical sections (setup, guards, steps, control flow, final return) with a single blank line.
 - End every coding task with a compact, 1-line-per-item report: Implemented, Structure, File-size check, Verification, Known limitations (omit empty sections).
 
 ## Before you act, read

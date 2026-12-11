@@ -23,7 +23,7 @@ Read `{{KB_REFERENCES}}/README.md` first. It maps every file and its level (MUST
 3. **Load only the relevant KB files** (progressive disclosure). Typical mapping:
    - names, parameters, DRY, validation, tests → `{{KB_REFERENCES}}/standards/`
    - folder placement, imports between layers → `{{KB_REFERENCES}}/architecture/scope-based-organization.md`
-   - conditionals, typing, imports, patterns, testing approach → `{{KB_REFERENCES}}/preferences/`
+   - conditionals, typing, imports, logical spacing, patterns, testing approach → `{{KB_REFERENCES}}/preferences/`
    - technology specifics → `{{KB_REFERENCES}}/technology-guides/`. Always read the guide for each language in the reviewed code (`{{KB_REFERENCES}}/technology-guides/languages/typescript.md`, `go.md`, `rust.md`). It maps each general rule to that language and lists the idioms that conflict with the KB.
    - the repository has a file in `{{KB_REFERENCES}}/projects/<name>/` → read it, it overrides the rest inside that repository
 4. **Judge each rule against the code** and keep only findings you can point to with `file:line`.

@@ -52,6 +52,7 @@ Not created yet: `development-practices/`, `templates/`. Add them when there is 
 | ----------------------- | -------------------------------------------------------------------- | ---------------- |
 | `principles.md`         | General engineering principles                                       | SHOULD           |
 | `communication.md`      | Direct, telegraphic agent responses; no filler or prose              | MUST             |
+| `logical-spacing.md`    | Logical blank lines and line breaks for human-readable code          | MUST             |
 | `conditionals.md`       | `if` over `switch`, maps over chained ifs, no shape-guessing helpers | SHOULD           |
 | `design-patterns.md`    | When to use patterns (Strategy) and when it is overengineering       | SHOULD           |
 | `dangling-constants.md` | Enums over loose constants                                           | SHOULD           |
