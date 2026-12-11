@@ -10,11 +10,12 @@ use tempfile::TempDir;
 
 const MARKER_FILE: &str = ".kb-managed";
 const INDEX_SKILL: &str = "kb-good-practices";
-const INSTALLED_SKILLS: [&str; 5] = [
+const INSTALLED_SKILLS: [&str; 6] = [
     "kb-code-review",
     "kb-good-practices",
     "kb-new-feature",
     "kb-pattern-advisor",
+    "ponytail",
     "security-audit",
 ];
 
@@ -75,6 +76,7 @@ fn install_flattens_vendor_skill_to_top_level() {
     install_claude(home.path());
 
     let skills = skills_dir(home.path());
+    assert!(skills.join("ponytail").join("SKILL.md").is_file());
     assert!(skills.join("security-audit").join("SKILL.md").is_file());
     assert!(skills.join("kb-new-feature").join("SKILL.md").is_file());
     assert!(!skills.join("vendor").exists());
@@ -186,10 +188,12 @@ fn vendor_skill_files_are_byte_identical_to_source() {
     let home = TempDir::new().expect("HOME temporary directory");
     install_claude(home.path());
 
-    let mut installed = read_tree(&skills_dir(home.path()).join("security-audit"));
-    installed.remove(Path::new(MARKER_FILE));
-    let source = read_tree(&repo_dir("skills").join("vendor").join("security-audit"));
-    assert_eq!(installed, source);
+    for vendor_skill in ["ponytail", "security-audit"] {
+        let mut installed = read_tree(&skills_dir(home.path()).join(vendor_skill));
+        installed.remove(Path::new(MARKER_FILE));
+        let source = read_tree(&repo_dir("skills").join("vendor").join(vendor_skill));
+        assert_eq!(installed, source);
+    }
 }
 
 #[test]

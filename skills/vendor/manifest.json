@@ -8,6 +8,15 @@
       "licensePath": "LICENSE",
       "license": "MIT",
       "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+    },
+    {
+      "name": "ponytail",
+      "repository": "https://github.com/dietrichgebert/ponytail",
+      "ref": "HEAD",
+      "path": "skills/ponytail",
+      "licensePath": "LICENSE",
+      "license": "MIT",
+      "commit": "14f133a35df6c6e629faaec19135c0aa79d05665"
     }
   ]
 }

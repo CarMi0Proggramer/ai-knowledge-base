@@ -69,7 +69,7 @@ npm run vendor:update    # update vendored skills to the latest upstream commit
 
 ## Status
 
-- Done: knowledge base, four `kb-*` skills, Cloudflare `security-audit` vendored, checks, and the `kb` CLI for Claude Code, Kiro CLI and Antigravity (`install`, `uninstall`, `doctor`, interactive wizard).
+- Done: knowledge base, four `kb-*` skills, vendored `security-audit` (Cloudflare) and `ponytail` (DietrichGebert), checks, and the `kb` CLI for Claude Code, Kiro CLI and Antigravity (`install`, `uninstall`, `doctor`, interactive wizard).
 - Not done: loading content from a path on disk instead of the embedded copy, turning a `.md` into a project in `knowledge/projects/`, more agents (Cursor, Copilot).
 
 ## Decision: no frontmatter in `knowledge/`

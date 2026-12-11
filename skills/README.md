@@ -11,6 +11,7 @@ skills/
   kb-new-feature/        # mine: execute a task following my workflow
   kb-pattern-advisor/    # mine: decide if a design pattern is worth it
   vendor/                # third-party skills, never edited here
+    ponytail/            # DietrichGebert, MIT, see SOURCE.md
     security-audit/      # Cloudflare, MIT, see SOURCE.md
 ```
 
