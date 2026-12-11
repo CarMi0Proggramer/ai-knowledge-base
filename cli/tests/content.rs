@@ -12,6 +12,7 @@ fn dry_run_lists_embedded_skills() {
         .assert()
         .success()
         .stdout(predicate::str::contains("skill: kb-new-feature (own)"))
+        .stdout(predicate::str::contains("skill: ponytail (vendor)"))
         .stdout(predicate::str::contains("skill: security-audit (vendor)"))
         .stdout(predicate::str::is_match(r"knowledge files: [1-9]\d*").expect("valid regex"));
 }
