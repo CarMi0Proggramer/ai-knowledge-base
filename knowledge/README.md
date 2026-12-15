@@ -71,7 +71,7 @@ Not created yet: `development-practices/`, `templates/`. Add them when there is 
 | File                             | Topic                                            | Level  |
 | -------------------------------- | ------------------------------------------------ | ------ |
 | `software-creation-standards.md` | 500-line limit, modularity, final report format  | MUST   |
-| `naming-conventions.md`          | Descriptive names, no single letters             | MUST   |
+| `naming-conventions.md`          | Descriptive names, no single letters, `get` over `read` | MUST   |
 | `git-conventions.md` | Conventional Commits 1.0.0 and my commit conventions | MUST |
 | `function-parameters.md`         | Object parameter from 3 parameters               | SHOULD |
 | `dry.md`                         | Extract repeated logic to helpers                | SHOULD |

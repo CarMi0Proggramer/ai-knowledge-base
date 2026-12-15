@@ -17,6 +17,7 @@ These rules come from my knowledge base and apply to every project. Existing pro
 | When you are about to…                          | Read first                                                                           |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------ |
 | write, modify or review code                    | `{{KB_REFERENCES}}/standards/software-creation-standards.md`                         |
+| name variables, functions, types or files       | `{{KB_REFERENCES}}/standards/naming-conventions.md`                                  |
 | write or change tests                           | `{{KB_REFERENCES}}/standards/testing.md`, `{{KB_REFERENCES}}/preferences/testing.md` |
 | create files or decide where code lives         | `{{KB_REFERENCES}}/architecture/scope-based-organization.md`                         |
 | handle data that comes from outside the program | `{{KB_REFERENCES}}/standards/input-validation.md`                                    |
