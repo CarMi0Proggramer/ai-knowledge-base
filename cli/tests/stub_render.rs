@@ -81,6 +81,7 @@ fn render_stub_leaves_no_placeholders() {
 
     assert!(!stub.contains("{{"));
     assert!(stub.contains(&reference("standards/software-creation-standards.md")));
+    assert!(stub.contains(&reference("standards/naming-conventions.md")));
     assert!(stub.contains(&reference("preferences/logical-spacing.md")));
     assert_eq!(stub, stub.trim_end(), "trailing whitespace is removed");
 }
