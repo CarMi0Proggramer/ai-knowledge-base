@@ -7,7 +7,7 @@
       "path": "skills/security-audit",
       "licensePath": "LICENSE",
       "license": "MIT",
-      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+      "commit": "15939b9ecd55c2dcf402c1fb053d370ac94da467"
     },
     {
       "name": "ponytail",
@@ -16,7 +16,7 @@
       "path": "skills/ponytail",
       "licensePath": "LICENSE",
       "license": "MIT",
-      "commit": "14f133a35df6c6e629faaec19135c0aa79d05665"
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
     }
   ]
 }
