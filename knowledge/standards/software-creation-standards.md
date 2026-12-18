@@ -64,7 +64,7 @@ Avoid both extremes: do not create a monolithic “god” module, and do not add
 ## 5. Readability and naming
 
 - Use descriptive names that communicate intent. Avoid vague names such as `data`, `item`, `manager`, `helper`, or `common` when a more specific name is practical.
-- Follow the naming conventions of the language and framework.
+- Follow the naming conventions (`./naming-conventions.md`) and those of the language and framework: descriptive names, no single letters, and `get` rather than `read` for retrieving domain values and properties.
 - Keep functions and methods focused; each should have one primary responsibility.
 - Prefer simple control flow, guard clauses, and early returns over deeply nested conditionals when appropriate.
 - Avoid functions with excessive parameters or too many unrelated responsibilities.

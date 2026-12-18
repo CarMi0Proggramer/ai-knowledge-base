@@ -8,9 +8,10 @@ Applies to every language and framework, except where a language guide says its 
 - [MUST] Name what the value **is**, not where it sits in the code. `question` instead of `q`, `database` instead of `db`.
 - [MUST] Do not use abbreviations unless they are universal in the domain (`id`, `url`, `http`).
 - [AVOID] Prefixes or suffixes that only encode visibility, such as `_db`. Use the language's visibility keywords or module scope.
+- [SHOULD] Use `get` (not `read`) for functions and methods that retrieve domain entities, properties, identifiers or values (`get_user`, `get_user_name`, `get_connection_id`, `get_address`). Reserve `read` for actual I/O or streaming operations (`read_file`, `read_bytes`, `read_stream`).
 - [MAY] Type parameters (`T`) are not variables and are not covered.
 
-**Go is the exception.** Go style uses short receiver names, short names in small scopes and `err`. In Go, follow Go style and this rule does not apply (`../technology-guides/languages/go.md`). In every other language the rule applies even if the style prefers short names (Rust closures, Python comprehensions). Existing code keeps its names unless the file is being refactored.
+**Go is the exception for short names.** Go style uses short receiver names, short names in small scopes and `err`. In Go, follow Go style and the short-name rule does not apply (`../technology-guides/languages/go.md`). In every other language the rule applies even if the style prefers short names (Rust closures, Python comprehensions). Existing code keeps its names unless the file is being refactored.
 
 ### Exception
 
@@ -69,6 +70,21 @@ catch caught_error      // when the origin is unknown
 ```
 
 In languages where errors are plain return values, the same applies to the variable that holds them, except in Go, which keeps `err`.
+
+## Retrieval Functions and Getters
+
+- [SHOULD] Use `get` for functions and methods that retrieve a domain entity, property, identifier or value (`get_user`, `get_user_name`, `get_connection_id`, `get_address`), or a more specific verb when it fits better (`find_user`, `fetch_user`).
+- [AVOID] Naming value or entity retrievals with `read` (`read_user`, `read_connection_id`, `read_address`).
+- [MAY] Use `read` only for genuine I/O, buffer or stream operations (`read_file`, `read_bytes`, `read_stream`, `read_line`).
+
+| Avoid                  | Preferred             |
+| ---------------------- | --------------------- |
+| `read_user()`          | `get_user()`          |
+| `read_user_name()`     | `get_user_name()`     |
+| `read_connection_id()` | `get_connection_id()` |
+| `read_address()`       | `get_address()`       |
+
+Apply the language's casing (`getUser`, `getUserName`, `getConnectionId`, `getAddress` in `camelCase`). In languages whose idiom omits `get` on simple field accessors (such as Go `user.Name()` or Rust `user.name()`), follow the language idiom for struct/type accessors, and still avoid `read` for non-I/O retrieval.
 
 ## Why
 

@@ -35,7 +35,7 @@ The KB documents live in `{{KB_REFERENCES}}/`. Read them from there, not from me
 ## Step 4. Implement
 
 - Follow existing sound conventions. Do not copy legacy anti-patterns into new code.
-- Names: no single-letter names (`{{KB_REFERENCES}}/standards/naming-conventions.md`).
+- Names: no single-letter names; use `get` (not `read`) for retrieving entities, properties and values (`{{KB_REFERENCES}}/standards/naming-conventions.md`).
 - Logical spacing: one statement per line and a single blank line between distinct logical sections (`{{KB_REFERENCES}}/preferences/logical-spacing.md`).
 - Three or more parameters: one object parameter (`{{KB_REFERENCES}}/standards/function-parameters.md`).
 - Validate input at boundaries with maximum limits (`{{KB_REFERENCES}}/standards/input-validation.md`).
