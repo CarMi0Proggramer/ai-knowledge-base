@@ -93,8 +93,8 @@ Avoid both extremes: do not create a monolithic “god” module, and do not add
 - Make side effects explicit and place them in appropriate lifecycle methods, hooks, services, handlers, or application layers for the framework in use.
 - Clean up resources such as subscriptions, listeners, timers, streams, file handles, and connections when required.
 - Avoid duplicated state and repeated sources of truth.
-- Avoid premature optimization. Optimize based on evidence, known constraints, or a clear performance requirement.
-- Consider concurrency, retries, idempotency, and race conditions when relevant to the system.
+- Optimize every request to a database, API or service to the maximum, and prevent race conditions with atomic operations, transactions and idempotency (see `performance-and-concurrency.md`).
+- Avoid premature micro-optimization of in-process CPU code. Optimize it based on evidence, known constraints, or a clear performance requirement.
 
 ## 8. Legacy-code boundaries
 

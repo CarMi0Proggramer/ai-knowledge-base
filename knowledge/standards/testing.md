@@ -8,6 +8,7 @@
 - Critical business logic must have property based tests
 - API flows must have integration tests
 - End-to-end tests are required for core user flows
+- Operations that mutate shared state must have concurrency tests, and critical endpoints must have load tests (see `performance-and-concurrency.md`)
 
 ## Testing Philosophy
 
