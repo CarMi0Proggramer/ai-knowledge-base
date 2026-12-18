@@ -22,6 +22,7 @@ Read `{{KB_REFERENCES}}/README.md` first. It maps every file and its level (MUST
      A failing check is a confirmed finding. Do not re-judge it by reading.
 3. **Load only the relevant KB files** (progressive disclosure). Typical mapping:
    - names, parameters, DRY, validation, tests → `{{KB_REFERENCES}}/standards/`
+   - database, API or service calls, shared state, concurrency → `{{KB_REFERENCES}}/standards/performance-and-concurrency.md`
    - folder placement, imports between layers → `{{KB_REFERENCES}}/architecture/scope-based-organization.md`
    - conditionals, typing, imports, logical spacing, patterns, testing approach → `{{KB_REFERENCES}}/preferences/`
    - technology specifics → `{{KB_REFERENCES}}/technology-guides/`. Always read the guide for each language in the reviewed code (`{{KB_REFERENCES}}/technology-guides/languages/typescript.md`, `go.md`, `rust.md`). It maps each general rule to that language and lists the idioms that conflict with the KB.

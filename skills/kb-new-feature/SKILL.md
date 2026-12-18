@@ -39,6 +39,7 @@ The KB documents live in `{{KB_REFERENCES}}/`. Read them from there, not from me
 - Logical spacing: one statement per line and a single blank line between distinct logical sections (`{{KB_REFERENCES}}/preferences/logical-spacing.md`).
 - Three or more parameters: one object parameter (`{{KB_REFERENCES}}/standards/function-parameters.md`).
 - Validate input at boundaries with maximum limits (`{{KB_REFERENCES}}/standards/input-validation.md`).
+- Requests and shared state: no requests in loops, batch, fetch only used fields, run independent requests concurrently, atomic updates and idempotency; add concurrency and request-count tests, and a load test for critical endpoints (`{{KB_REFERENCES}}/standards/performance-and-concurrency.md`).
 - Keep the change focused. No unrequested features, no unrelated cleanup.
 
 ## Step 5. Validate

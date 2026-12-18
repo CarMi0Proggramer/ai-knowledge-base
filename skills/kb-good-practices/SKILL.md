@@ -10,7 +10,7 @@ Index of my engineering knowledge base. Every file listed here lives in `{{KB_RE
 
 - **MUST** is mandatory. **SHOULD** is recommended: deviate only with a reason and say why. **MAY** is optional. **AVOID** means do not, unless justified.
 - The repository's own conventions win over these generic rules, except where a rule is a MUST.
-- The always-on MUST rules (500-line limit, tests, no secrets, ask before destructive actions, direct/concise responses, logical code spacing, compact final report) are also in `CLAUDE.md`, the steering file or the rules file. They apply even if you read nothing here.
+- The always-on MUST rules (500-line limit, tests, no secrets, ask before destructive actions, direct/concise responses, logical code spacing, optimized requests without race conditions, compact final report) are also in `CLAUDE.md`, the steering file or the rules file. They apply even if you read nothing here.
 - When unsure which file applies, read the index `{{KB_REFERENCES}}/README.md`.
 
 ## Read before you act
@@ -23,6 +23,7 @@ Index of my engineering knowledge base. Every file listed here lives in `{{KB_RE
 | name variables, functions, types or files              | `{{KB_REFERENCES}}/standards/naming-conventions.md`                                  |
 | write a function with three or more parameters         | `{{KB_REFERENCES}}/standards/function-parameters.md`                                 |
 | handle data that comes from outside the program        | `{{KB_REFERENCES}}/standards/input-validation.md`                                    |
+| call a database, API or service, or touch shared state | `{{KB_REFERENCES}}/standards/performance-and-concurrency.md`                         |
 | write or change tests                                  | `{{KB_REFERENCES}}/standards/testing.md`, `{{KB_REFERENCES}}/preferences/testing.md` |
 | copy logic or extract a helper                         | `{{KB_REFERENCES}}/standards/dry.md`                                                 |
 | write a commit message                                 | `{{KB_REFERENCES}}/standards/git-conventions.md`                                     |

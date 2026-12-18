@@ -76,6 +76,7 @@ Not created yet: `development-practices/`, `templates/`. Add them when there is 
 | `function-parameters.md`         | Object parameter from 3 parameters               | SHOULD |
 | `dry.md`                         | Extract repeated logic to helpers                | SHOULD |
 | `input-validation.md`            | Allowlist, maximum limits, schema library for incoming data | MUST   |
+| `performance-and-concurrency.md` | Optimized requests (no N+1, batching, concurrency), no race conditions, stress tests | MUST   |
 | `testing.md`                     | Mandatory tests and validation before completion | MUST   |
 
 ### workflows/
